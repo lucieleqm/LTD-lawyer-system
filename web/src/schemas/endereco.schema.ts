@@ -1,12 +1,13 @@
 import { z } from 'zod';
+import { cep, opcional, textoObrigatorio, textoOpcional } from './campos';
 
 export const enderecoSchema = z.object({
-  logradouro: z.string().min(1, 'Logradouro é obrigatório'),
-  numero: z.string().min(1, 'Número é obrigatório'),
-  bairro: z.string().min(1, 'Bairro é obrigatório'),
-  cidade: z.string().min(1, 'Cidade é obrigatória'),
-  cep: z.string().regex(/^\d{5}-?\d{3}$/, 'CEP inválido'),
-  complemento: z.string().optional(),
+  logradouro: textoObrigatorio(),
+  numero: textoObrigatorio(),
+  bairro: textoObrigatorio(),
+  cidade: textoObrigatorio(),
+  cep: cep,
+  complemento: textoOpcional(),
 });
 
 export type EnderecoInput = z.infer<typeof enderecoSchema>;

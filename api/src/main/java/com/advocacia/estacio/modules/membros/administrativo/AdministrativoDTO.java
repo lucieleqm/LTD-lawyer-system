@@ -1,11 +1,11 @@
 package com.advocacia.estacio.modules.membros.administrativo;
 
-import com.advocacia.estacio.modules.identidade.pessoas.Pessoa;
-import com.advocacia.estacio.modules.identidade.pessoas.PessoaDTO;
-import com.advocacia.estacio.modules.identidade.usuarios.Usuario;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioDTO;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRole;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioStatus;
+import com.advocacia.estacio.modules.identidade.pessoa.Pessoa;
+import com.advocacia.estacio.modules.identidade.pessoa.PessoaDTO;
+import com.advocacia.estacio.modules.identidade.usuario.Usuario;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioDTO;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

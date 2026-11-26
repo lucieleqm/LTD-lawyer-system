@@ -1,18 +1,19 @@
 import { vazioParaUndefined } from '@/utils/zodHelpers';
 import z from 'zod';
 import { ETAPA_DEMANDA } from './constants';
+import { idSelect, textoObrigatorio } from '@/schemas/campos';
 
 const demandaBaseSchema = z.object({
-  advogadoId: z.coerce.number().int().positive('Advogado é obrigatório'),
-  estagiarioId: z.coerce.number().int().positive('Estagiário é obrigatório'),
-  professorId: z.coerce.number().int().positive('Professor é obrigatório'),
-  descricao: z.string().min(1, 'A descrição é obrigatória'),
+  advogadoId: idSelect('Selecione um advogado'),
+  estagiarioId: idSelect('Selecione um estagiário'),
+  professorId: idSelect('Selecione um professor'),
+  descricao: textoObrigatorio(255),
   diasAdicionais: z.coerce
     .number('Campo obrigatório')
     .int('Deve ser um número inteiro')
     .min(0, 'Dias adicionais não podem ser negativos'),
   prazoDocumentos: z.string().min(1, 'O prazo de documentos é obrigatório'),
-  etapaAtual: z.enum(ETAPA_DEMANDA, { message: 'A etapa atual é obrigatória' }),
+  etapaAtual: z.enum(ETAPA_DEMANDA, { message: 'Selecione uma etapa' }),
 });
 
 export const criarDemandaSchema = demandaBaseSchema;

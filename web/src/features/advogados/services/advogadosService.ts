@@ -2,6 +2,7 @@ import { api } from '@/lib/api/axios';
 import { AtualizarAdvogadoRequest, CriarAdvogadoRequest } from '../schema';
 import { Advogado, AdvogadoListItem, AdvogadoOption } from '../types';
 import { PageResponse } from '@/types/pageResponse';
+import { Option, SliceResponse } from '@/types/sliceResponse';
 
 interface ListarAdvogadosParams {
   pageIndex: number;
@@ -21,18 +22,35 @@ export const advogadosService = {
     return data;
   },
 
-  listarOpcoes: async (
-    termo?: string,
-  ): Promise<{ value: string; label: string }[]> => {
-    const { data } = await api.get('advogados/opcoes', {
-      params: { nome: termo || undefined },
-    });
+  listarOpcoes: async (termo?: string): Promise<SliceResponse<Option>> => {
+    const { data } = await api.get<SliceResponse<AdvogadoOption>>(
+      'advogados/opcoes',
+      {
+        params: { nome: termo || undefined },
+      },
+    );
 
-    return data.map((advogado: AdvogadoOption) => ({
-      value: String(advogado.id),
-      label: advogado.nome,
-    }));
+    return {
+      ...data,
+      content: data.content.map((advogado) => ({
+        value: String(advogado.id),
+        label: advogado.nome,
+      })),
+    };
   },
+
+  // listarOpcoes: async (
+  //   termo?: string,
+  // ): Promise<{ value: string; label: string }[]> => {
+  //   const { data } = await api.get('advogados/opcoes', {
+  //     params: { nome: termo || undefined },
+  //   });
+
+  //   return data.map((advogado: AdvogadoOption) => ({
+  //     value: String(advogado.id),
+  //     label: advogado.nome,
+  //   }));
+  // },
 
   buscarPorId: async (id: number): Promise<Advogado> => {
     const { data } = await api.get(`/advogados/${id}`);

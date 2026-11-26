@@ -10,6 +10,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/**
+ * Base de todas as entidades: identificador e auditoria.
+ * Não carrega nenhum conceito de negócio. Para entidades que podem ser
+ * inativadas, estenda {@link EntidadeInativavel}.
+ */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 @Getter
@@ -34,9 +39,4 @@ public abstract class EntidadeBase {
     @Column(name = "atualizado_por")
     private String atualizadoPor;
 
-    @Column(name = "ativo", nullable = false)
-    private boolean ativo = true;
-
-    public void arquivar()  { this.ativo = false; }
-    public void reativar()  { this.ativo = true; }
 }

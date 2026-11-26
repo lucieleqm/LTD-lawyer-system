@@ -1,16 +1,17 @@
+import { idSelect, textoObrigatorio, textoOpcional } from '@/schemas/campos';
 import { vazioParaUndefined } from '@/utils/zodHelpers';
 import z from 'zod';
 
 export const parteEnvolvidaSchema = z.object({
-  nome: z.string().min(1, 'O nome é obrigatório'),
-  papel: z.string().min(1, 'O papel no processo é obrigatório'),
-  especificacaoPapel: z.preprocess(vazioParaUndefined, z.string().optional()),
+  nome: textoObrigatorio(120),
+  papel: textoObrigatorio(100),
+  especificacaoPapel: textoOpcional(100),
 });
 
 const processoBaseSchema = z.object({
-  advogadoId: z.coerce.number().int().positive('Advogado é obrigatório'),
-  estagiarioId: z.coerce.number().int().positive('Estagiário é obrigatório'),
-  assistidoId: z.coerce.number().int().positive('Assistido é obrigatório'),
+  advogadoId: idSelect('Selecione um advogado'),
+  estagiarioId: idSelect('Selecione um estagiário'),
+  assistidoId: idSelect('Selecione um assistido'),
   numeroProcessoPje: z.preprocess(vazioParaUndefined, z.string().optional()),
   areaDireito: z.preprocess(vazioParaUndefined, z.string().optional()),
   assunto: z.preprocess(vazioParaUndefined, z.string().optional()),

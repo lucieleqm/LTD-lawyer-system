@@ -2,6 +2,7 @@ import { api } from '@/lib/api/axios';
 import { Assistido, AssistidoListItem, AssistidoOption } from '../types';
 import { AtualizarAssistidoRequest, CriarAssistidoRequest } from '../schema';
 import { PageResponse } from '@/types/pageResponse';
+import { Option, SliceResponse } from '@/types/sliceResponse';
 
 interface ListarAssistidosParams {
   pageIndex: number;
@@ -21,18 +22,35 @@ export const assistidosService = {
     return data;
   },
 
-  listarOpcoes: async (
-    termo?: string,
-  ): Promise<{ value: string; label: string }[]> => {
-    const { data } = await api.get('assistidos/opcoes', {
-      params: { nome: termo || undefined },
-    });
+  listarOpcoes: async (termo?: string): Promise<SliceResponse<Option>> => {
+    const { data } = await api.get<SliceResponse<AssistidoOption>>(
+      'assistidos/opcoes',
+      {
+        params: { nome: termo || undefined },
+      },
+    );
 
-    return data.map((assistido: AssistidoOption) => ({
-      value: String(assistido.id),
-      label: assistido.nome,
-    }));
+    return {
+      ...data,
+      content: data.content.map((assistido) => ({
+        value: String(assistido.id),
+        label: assistido.nome,
+      })),
+    };
   },
+
+  // listarOpcoes: async (
+  //   termo?: string,
+  // ): Promise<{ value: string; label: string }[]> => {
+  //   const { data } = await api.get('assistidos/opcoes', {
+  //     params: { nome: termo || undefined },
+  //   });
+
+  //   return data.map((assistido: AssistidoOption) => ({
+  //     value: String(assistido.id),
+  //     label: assistido.nome,
+  //   }));
+  // },
 
   buscarPorId: async (id: number): Promise<Assistido> => {
     const { data } = await api.get(`/assistidos/${id}`);

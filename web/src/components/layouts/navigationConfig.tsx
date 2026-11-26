@@ -89,6 +89,21 @@ const navGroups: NavGroup[] = [
     icon: <IconSettings size={groupSize} />,
     items: [
       {
+        label: 'Tribunais',
+        to: paths.tribunais.lista,
+        requiredAction: 'tribunais:visualizar',
+      },
+      {
+        label: 'Órgãos Julgadores',
+        to: paths.orgaosJulgadores.lista,
+        requiredAction: 'orgaosJulgadores:visualizar',
+      },
+      {
+        label: 'Áreas do Direito',
+        to: paths.areasDireito.lista,
+        requiredAction: 'areasDireito:visualizar',
+      },
+      {
         label: 'Configurações',
         to: paths.configuracoes,
         requiredAction: 'configuracoes:visualizar',

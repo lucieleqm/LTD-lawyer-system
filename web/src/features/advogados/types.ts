@@ -10,7 +10,7 @@ export interface Advogado {
   usuario: Usuario;
 }
 
-export interface AdvogadoOption {
+export interface AdvogadoOption  {
   id: number;
   nome: string;
 }

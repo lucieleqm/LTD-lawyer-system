@@ -1,19 +1,17 @@
+import { email, opcional, telefone, textoObrigatorio } from '@/schemas/campos';
 import { enderecoSchema } from '@/schemas/endereco.schema';
-import { tratarEnderecoOpcional, vazioParaUndefined } from '@/utils/zodHelpers';
+import { tratarEnderecoOpcional } from '@/utils/zodHelpers';
 import { z } from 'zod';
 
 export const dadosBaseSchema = z.object({
-  nome: z.string().trim().min(3, 'O nome é obrigatório'),
-  telefone: z.preprocess(
-    vazioParaUndefined,
-    z.string().min(8, 'Telefone inválido').optional(),
-  ),
+  nome: textoObrigatorio(255),
+  telefone: opcional(telefone),
   dataNascimento: z.string(),
   endereco: z.preprocess(tratarEnderecoOpcional, enderecoSchema.optional()),
 });
 
 export const criarAdvogadoSchema = dadosBaseSchema.extend({
-  email: z.string().email('Tem de ser um e-mail válido'),
+  email: email,
   senha: z.string().min(6, 'Senha deve ter ao menos 6 caracteres'),
 });
 

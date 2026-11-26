@@ -3,12 +3,12 @@ package com.advocacia.estacio.exceptions;
 import com.advocacia.estacio.modules.demandas.enums.EtapaDemanda;
 import com.advocacia.estacio.modules.demandas.enums.RespondidoPor;
 import com.advocacia.estacio.modules.demandas.services.DemandaService;
-import com.advocacia.estacio.modules.membros.estagiarios.PeriodoEstagio;
-import com.advocacia.estacio.modules.identidade.pessoas.EstadoCivil;
-import com.advocacia.estacio.modules.judicial.processos.AreaDireito;
-import com.advocacia.estacio.modules.judicial.processos.ProcessoStatus;
-import com.advocacia.estacio.modules.judicial.processos.Tribunal;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRole;
+import com.advocacia.estacio.modules.membros.estagiario.PeriodoEstagio;
+import com.advocacia.estacio.modules.identidade.pessoa.EstadoCivil;
+import com.advocacia.estacio.modules.judicial.processojudicial.AreaDireito;
+import com.advocacia.estacio.modules.judicial.processojudicial.StatusProcessoJudicial;
+import com.advocacia.estacio.modules.judicial.processojudicial.Tribunal;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,13 +97,13 @@ class EnumExceptionTest {
 	@Test
 	@DisplayName("Deve lançar exceção EnumException para StatusProcesso por tipo")
 	void EnumException_StatusProcesso_codigo() {
-		assertThrows(EnumException.class, () -> ProcessoStatus.toEnum(6));
+		assertThrows(EnumException.class, () -> StatusProcessoJudicial.toEnum(6));
 	}
 
 	@Test
 	@DisplayName("Deve lançar exceção EnumException para StatusProcesso por tipo")
 	void EnumException_StatusProcesso_tipo() {
-		assertThrows(EnumException.class, () -> ProcessoStatus.toEnum("error"));
+		assertThrows(EnumException.class, () -> StatusProcessoJudicial.toEnum("error"));
 	}
 
 	// TIPO DO ATOR

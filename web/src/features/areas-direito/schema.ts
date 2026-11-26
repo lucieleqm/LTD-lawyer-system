@@ -1,7 +1,8 @@
+import { textoObrigatorio } from '@/schemas/campos';
 import z from 'zod';
 
 export const areaDireitoSchema = z.object({
-  nome: z.string().trim().min(3, 'O nome é obrigatório'),
+  nome: textoObrigatorio(120),
 });
 
 export type AreaDireitoRequest = z.infer<typeof areaDireitoSchema>;

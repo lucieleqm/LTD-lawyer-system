@@ -1,16 +1,16 @@
 package com.advocacia.estacio.services;
 
 import com.advocacia.estacio.domain.entities.Ator;
-import com.advocacia.estacio.modules.identidade.usuarios.Usuario;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioStatus;
-import com.advocacia.estacio.modules.membros.advogados.AdvogadoService;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRepository;
+import com.advocacia.estacio.modules.identidade.usuario.Usuario;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
+import com.advocacia.estacio.modules.membros.advogado.AdvogadoService;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 
-import com.advocacia.estacio.modules.membros.advogados.Advogado;
+import com.advocacia.estacio.modules.membros.advogado.Advogado;
 import com.advocacia.estacio.modules.advogados.AdvogadoRepository;
 import com.advocacia.estacio.utils.TestUtil;
 

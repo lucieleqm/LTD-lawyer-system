@@ -1,17 +1,14 @@
-import { vazioParaUndefined } from '@/utils/zodHelpers';
 import { z } from 'zod';
 import { PERIODO_ESTAGIO } from './constants';
+import { opcional, telefone, textoObrigatorio } from '@/schemas/campos';
 
 const dadosBaseSchema = z.object({
-  nome: z.string().min(1, 'Nome é obrigatório'),
-  telefone: z.preprocess(
-    vazioParaUndefined,
-    z.string().min(8, 'Telefone inválido').optional(),
-  ),
-  email: z.string().min(1, 'E-mail é obrigatório').email('E-mail inválido'),
-  matricula: z.string().min(1, 'Matrícula é obrigatória'),
+  nome: textoObrigatorio(255),
+  telefone: opcional(telefone),
+  email: textoObrigatorio(255).email('E-mail inválido'),
+  matricula: textoObrigatorio(50),
   periodoEstagio: z.enum(PERIODO_ESTAGIO, {
-    message: 'Período do estágio é obrigatório',
+    error: 'Selecione um período',
   }),
 });
 

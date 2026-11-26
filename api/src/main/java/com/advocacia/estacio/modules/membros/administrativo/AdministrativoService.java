@@ -1,12 +1,12 @@
 package com.advocacia.estacio.modules.membros.administrativo;
 
 import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
-import com.advocacia.estacio.modules.identidade.pessoas.Pessoa;
-import com.advocacia.estacio.modules.identidade.pessoas.PessoaRepository;
-import com.advocacia.estacio.modules.identidade.usuarios.Usuario;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRepository;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRole;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioService;
+import com.advocacia.estacio.modules.identidade.pessoa.Pessoa;
+import com.advocacia.estacio.modules.identidade.pessoa.PessoaRepository;
+import com.advocacia.estacio.modules.identidade.usuario.Usuario;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRepository;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

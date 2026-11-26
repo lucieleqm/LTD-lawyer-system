@@ -4,25 +4,25 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.advocacia.estacio.modules.membros.advogados.Advogado;
+import com.advocacia.estacio.modules.membros.advogado.Advogado;
 import com.advocacia.estacio.modules.advogados.AdvogadoRepository;
-import com.advocacia.estacio.modules.atendimento.assistidos.Assistido;
+import com.advocacia.estacio.modules.atendimento.assistido.Assistido;
 import com.advocacia.estacio.modules.assistidos.AssistidoRepository;
 import com.advocacia.estacio.modules.demandas.repositories.DemandaRepository;
-import com.advocacia.estacio.modules.membros.estagiarios.Estagiario;
+import com.advocacia.estacio.modules.membros.estagiario.Estagiario;
 import com.advocacia.estacio.modules.estagiarios.EstagiarioRepository;
-import com.advocacia.estacio.modules.membros.estagiarios.PeriodoEstagio;
+import com.advocacia.estacio.modules.membros.estagiario.PeriodoEstagio;
 import com.advocacia.estacio.modules.pessoas.enderecos.EnderecoRepository;
-import com.advocacia.estacio.modules.judicial.processos.Processo;
-import com.advocacia.estacio.modules.judicial.processos.AreaDireito;
-import com.advocacia.estacio.modules.judicial.processos.ProcessoStatus;
-import com.advocacia.estacio.modules.judicial.processos.Tribunal;
-import com.advocacia.estacio.modules.judicial.processos.ProcessoRepository;
+import com.advocacia.estacio.modules.judicial.processojudicial.ProcessoJudicial;
+import com.advocacia.estacio.modules.judicial.processojudicial.AreaDireito;
+import com.advocacia.estacio.modules.judicial.processojudicial.StatusProcessoJudicial;
+import com.advocacia.estacio.modules.judicial.processojudicial.Tribunal;
+import com.advocacia.estacio.modules.judicial.processojudicial.ProcessoJudicialRepository;
 import com.advocacia.estacio.modules.processos.movimentacoes.MovimentoRepository;
-import com.advocacia.estacio.modules.identidade.usuarios.Usuario;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRepository;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRole;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioStatus;
+import com.advocacia.estacio.modules.identidade.usuario.Usuario;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRepository;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -31,9 +31,9 @@ import com.advocacia.estacio.domain.records.AuthenticationDto;
 import com.advocacia.estacio.domain.records.RegistroDto;
 import com.advocacia.estacio.exceptions.NumeroDoProcessoExistenteException;
 import com.advocacia.estacio.infra.security.TokenService;
-import com.advocacia.estacio.modules.membros.advogados.AdvogadoService;
-import com.advocacia.estacio.modules.atendimento.assistidos.AssistidoService;
-import com.advocacia.estacio.modules.membros.estagiarios.EstagiarioService;
+import com.advocacia.estacio.modules.membros.advogado.AdvogadoService;
+import com.advocacia.estacio.modules.atendimento.assistido.AssistidoService;
+import com.advocacia.estacio.modules.membros.estagiario.EstagiarioService;
 
 @Component
 public class TestUtil {
@@ -48,7 +48,7 @@ public class TestUtil {
 	EnderecoRepository enderecoRepository;
 	
 	@Autowired
-	ProcessoRepository processoRepository;
+	ProcessoJudicialRepository processoJudicialRepository;
 	
 	@Autowired
 	AssistidoRepository assistidoRepository;
@@ -90,7 +90,7 @@ public class TestUtil {
 		demandaRespondeRepository.deleteAll();
 		demandaRepository.deleteAll();
 		movimentoRepository.deleteAll();
-		processoRepository.deleteAll();
+		processoJudicialRepository.deleteAll();
 		estagiarioRepository.deleteAll();
 		atorRepository.deleteAll();
 		assistidoRepository.deleteAll();
@@ -100,7 +100,7 @@ public class TestUtil {
 		desativarAtivarUsuarioPorDataRepository.deleteAll();
 	}
 	
-	public Processo getProcesso() {
+	public ProcessoJudicial getProcesso() {
 
         Assistido assistido = assistidoService.salvar(getAssistidoDto());
         Advogado advogado = advogadoService.salvar(getAdvogadoDto());
@@ -108,33 +108,33 @@ public class TestUtil {
 
 		String numeroDoProcesso =  String.format("%d%s",LocalDate.now().getYear(), "1");
 
-		return new Processo(null, assistido, numeroDoProcesso, "62354", "Seguro", "3210",
+		return new ProcessoJudicial(null, assistido, numeroDoProcesso, "62354", "Seguro", "3210",
 				LocalDate.now().plusDays(2L), advogado.getNome(), advogado, estagiario, 
-				AreaDireito.CIVIL, Tribunal.ESTADUAL, ProcessoStatus.TRAMITANDO, "",
+				AreaDireito.CIVIL, Tribunal.ESTADUAL, StatusProcessoJudicial.TRAMITANDO, "",
 				null, LocalDateTime.now());
 	}
 	
-	public Processo salvar(ProcessoRequestDto request) {
+	public ProcessoJudicial salvar(ProcessoRequestDto request) {
 		Assistido assistido = assistidoService.buscarPorId(request.getAssistidoId());
 		Advogado advogado = advogadoService.buscarPorId(request.getAdvogadoId());
 		Estagiario estagiario = estagiarioService.buscarPorId(request.getEstagiarioId());
-		Processo processo = new Processo(request);
-		processo.setAssistido(assistido);
-		processo.setAdvogado(advogado);
-		processo.setNumeroDoProcesso(gerarNumeroProcesso());
-		processo.tramitando();
-		processo.setEstagiario(estagiario);
-		processo.setUltimaAtualizacao(LocalDateTime.now());
-		validarProcesso(processo);
-		return processoRepository.save(processo);
+		ProcessoJudicial processoJudicial = new ProcessoJudicial(request);
+		processoJudicial.setAssistido(assistido);
+		processoJudicial.setAdvogado(advogado);
+		processoJudicial.setNumeroDoProcesso(gerarNumeroProcesso());
+		processoJudicial.tramitando();
+		processoJudicial.setEstagiario(estagiario);
+		processoJudicial.setUltimaAtualizacao(LocalDateTime.now());
+		validarProcesso(processoJudicial);
+		return processoJudicialRepository.save(processoJudicial);
 	}
 	
 	private String gerarNumeroProcesso() {
-		return String.format("%d%d", LocalDate.now().getYear(), processoRepository.count());
+		return String.format("%d%d", LocalDate.now().getYear(), processoJudicialRepository.count());
 	}
 	
-	private void validarProcesso(Processo processo) {
-		if(processoRepository.existsByNumeroDoProcesso(processo.getNumeroDoProcesso())) {
+	private void validarProcesso(ProcessoJudicial processoJudicial) {
+		if(processoJudicialRepository.existsByNumeroDoProcesso(processoJudicial.getNumeroDoProcesso())) {
 			throw new NumeroDoProcessoExistenteException();
 		}
 	}

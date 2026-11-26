@@ -1,22 +1,26 @@
+import { ESTADO_CIVIL } from '@/constants/estadoCivil';
+import {
+  email,
+  opcional,
+  telefone,
+  textoObrigatorio,
+  textoOpcional,
+} from '@/schemas/campos';
 import { enderecoSchema } from '@/schemas/endereco.schema';
-import { tratarEnderecoOpcional, vazioParaUndefined } from '@/utils/zodHelpers';
+import { tratarEnderecoOpcional } from '@/utils/zodHelpers';
 import z from 'zod';
 
 const dadosBaseSchema = z.object({
-  nome: z.string().min(1, 'Nome é obrigatório'),
-  matricula: z.string().min(1, 'Matrícula é obrigatória'),
-  telefone: z.preprocess(
-    vazioParaUndefined,
-    z.string().min(8, 'Telefone inválido').optional(),
+  nome: textoObrigatorio(255),
+  matricula: textoObrigatorio(20),
+  telefone: opcional(telefone),
+  email: opcional(email),
+  profissao: textoOpcional(100),
+  nacionalidade: textoOpcional(100),
+  naturalidade: textoOpcional(100),
+  estadoCivil: opcional(
+    z.enum(ESTADO_CIVIL, { error: 'Selecione um estado civil' }),
   ),
-  email: z.preprocess(
-    vazioParaUndefined,
-    z.string().email('E-mail inválido').optional(),
-  ),
-  profissao: z.string().optional(),
-  nacionalidade: z.string().optional(),
-  naturalidade: z.string().optional(),
-  estadoCivil: z.string().optional(),
   endereco: z.preprocess(tratarEnderecoOpcional, enderecoSchema.optional()),
 });
 

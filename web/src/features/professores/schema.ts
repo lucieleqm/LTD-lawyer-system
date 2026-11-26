@@ -1,16 +1,13 @@
-import { vazioParaUndefined } from '@/utils/zodHelpers';
+import { email, opcional, telefone, textoObrigatorio } from '@/schemas/campos';
 import z from 'zod';
 
 export const dadosBaseSchema = z.object({
-  nome: z.string().trim().min(3, 'O nome é obrigatório'),
-  telefone: z.preprocess(
-    vazioParaUndefined,
-    z.string().min(8, 'Telefone inválido').optional(),
-  ),
+  nome: textoObrigatorio(255),
+  telefone: opcional(telefone),
 });
 
 export const criarProfessorSchema = dadosBaseSchema.extend({
-  email: z.string().email('Tem de ser um e-mail válido'),
+  email: email,
   senha: z.string().min(6, 'Senha deve ter ao menos 6 caracteres'),
 });
 

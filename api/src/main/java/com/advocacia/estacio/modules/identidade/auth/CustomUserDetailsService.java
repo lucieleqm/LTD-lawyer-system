@@ -1,9 +1,9 @@
 package com.advocacia.estacio.modules.identidade.auth;
 
 import com.advocacia.estacio.modules.configuracao.ConfiguracaoSistema;
-import com.advocacia.estacio.modules.identidade.usuarios.Usuario;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRole;
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioStatus;
+import com.advocacia.estacio.modules.identidade.usuario.Usuario;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
 import com.advocacia.estacio.infra.security.CustomUserDetails;
 import com.advocacia.estacio.modules.configuracao.ConfigSistemaRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +12,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.advocacia.estacio.modules.identidade.usuarios.UsuarioRepository;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioRepository;
 
 import java.time.LocalDate;
 
