@@ -1,24 +1,20 @@
 package com.advocacia.estacio.modules.membros.advogado;
 
 
-import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
-import com.advocacia.estacio.modules.identidade.usuario.UsuarioService;
+import com.advocacia.estacio.modules.identidade.pessoa.enderecos.Endereco;
+import com.advocacia.estacio.modules.identidade.pessoa.enderecos.EnderecoService;
 import com.advocacia.estacio.modules.identidade.usuario.Usuario;
 import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
-import com.advocacia.estacio.modules.identidade.pessoa.enderecos.EnderecoService;
-import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
+import com.advocacia.estacio.modules.identidade.usuario.UsuarioService;
+import com.advocacia.estacio.shared.pagination.Paginacao;
+import com.advocacia.estacio.shared.pagination.SliceResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import com.advocacia.estacio.modules.identidade.pessoa.enderecos.Endereco;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -44,10 +40,14 @@ public class AdvogadoService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<AdvogadoDTO.OptionResponse> listarOpcoes(String nome) {
-		Pageable limite = PageRequest.of(0, 20);
-		List<UsuarioStatus> statusPermitidos = List.of(UsuarioStatus.ATIVO, UsuarioStatus.BLOQUEADO);
-		return  advogadoRepository.buscarAtivosPorNome(nome, statusPermitidos, limite);
+	public SliceResponse<AdvogadoDTO.Summary> listarOpcoes(String nome, int page) {
+		Pageable pageable = Paginacao.opcoes(page, Sort.by("pessoa.nome").ascending().and(Sort.by("id")));
+		String filtro = (nome == null) ? "" : nome.trim();
+
+		return SliceResponse.de(
+				advogadoRepository.buscarOpcoesPorNome(filtro, pageable),
+				AdvogadoDTO.Summary::new
+		);
 	}
 
 	@Transactional(readOnly = true)

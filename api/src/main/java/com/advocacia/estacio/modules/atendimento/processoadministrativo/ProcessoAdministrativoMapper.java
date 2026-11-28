@@ -2,6 +2,7 @@ package com.advocacia.estacio.modules.atendimento.processoadministrativo;
 
 import com.advocacia.estacio.modules.atendimento.assistido.Assistido;
 import com.advocacia.estacio.modules.atendimento.assistido.AssistidoDTO;
+import com.advocacia.estacio.modules.atendimento.processoadministrativo.alocacao.AlocacaoEquipeDTO;
 import com.advocacia.estacio.modules.judicial.areadireito.AreaDireito;
 import com.advocacia.estacio.modules.judicial.areadireito.AreaDireitoDTO;
 
@@ -26,7 +27,8 @@ public final class ProcessoAdministrativoMapper {
                 .build();
     }
 
-    public static ProcessoAdministrativoDTO.Response toResponse(ProcessoAdministrativo p) {
+    public static ProcessoAdministrativoDTO.Response toResponse(
+            ProcessoAdministrativo p, AlocacaoEquipeDTO.EquipeAtual equipe) {
         return new ProcessoAdministrativoDTO.Response(
                 p.getId(),
                 p.getNumero(),
@@ -35,6 +37,7 @@ public final class ProcessoAdministrativoMapper {
                 p.getStatus(),
                 new AssistidoDTO.Summary(p.getAssistido()),
                 new AreaDireitoDTO.Summary(p.getAreaDireito()),
+                equipe,
                 p.getMotivoEncerramento(),
                 p.getObservacaoEncerramento(),
                 p.getEncerradoEm(),

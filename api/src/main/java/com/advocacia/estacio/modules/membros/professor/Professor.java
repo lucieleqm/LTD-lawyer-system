@@ -1,8 +1,6 @@
 package com.advocacia.estacio.modules.membros.professor;
 
 import com.advocacia.estacio.modules.identidade.pessoa.Pessoa;
-import com.advocacia.estacio.shared.entity.EntidadeBase;
-import com.advocacia.estacio.shared.entity.EntidadeInativavel;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;

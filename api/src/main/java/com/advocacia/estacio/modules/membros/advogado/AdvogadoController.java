@@ -1,5 +1,7 @@
 package com.advocacia.estacio.modules.membros.advogado;
 
+import com.advocacia.estacio.modules.atendimento.assistido.AssistidoDTO;
+import com.advocacia.estacio.shared.pagination.SliceResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -43,9 +45,10 @@ public class AdvogadoController {
 	}
 
 	@GetMapping("/opcoes")
-	public ResponseEntity<List<AdvogadoDTO.OptionResponse>> listarOpcoes(
-			@RequestParam(defaultValue = "") String nome) {
-		var response = advogadoService.listarOpcoes(nome);
+	public ResponseEntity<SliceResponse<AdvogadoDTO.Summary>> listarOpcoes(
+			@RequestParam(defaultValue = "") String nome,
+			@RequestParam(defaultValue = "0") int page) {
+		var response = advogadoService.listarOpcoes(nome, page);
 		return ResponseEntity.ok(response);
 	}
 

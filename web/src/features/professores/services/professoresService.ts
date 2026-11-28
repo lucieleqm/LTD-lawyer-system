@@ -2,6 +2,7 @@ import { api } from '@/lib/api/axios';
 import { Professor, ProfessorListItem, ProfessorOption } from '../types';
 import { PageResponse } from '@/types/pageResponse';
 import { AtualizarProfessorRequest, CriarProfessorRequest } from '../schema';
+import { Option, SliceResponse } from '@/types/sliceResponse';
 
 interface ListarProfessoresParams {
   pageIndex: number;
@@ -21,17 +22,21 @@ export const professoresService = {
     return data;
   },
 
-  listarOpcoes: async (
-    termo?: string,
-  ): Promise<{ value: string; label: string }[]> => {
-    const { data } = await api.get('professores/opcoes', {
-      params: { nome: termo || undefined },
-    });
+  listarOpcoes: async (termo?: string): Promise<SliceResponse<Option>> => {
+    const { data } = await api.get<SliceResponse<ProfessorOption>>(
+      'professores/opcoes',
+      {
+        params: { nome: termo || undefined },
+      },
+    );
 
-    return data.map((professor: ProfessorOption) => ({
-      value: String(professor.id),
-      label: professor.nome,
-    }));
+    return {
+      ...data,
+      content: data.content.map((o) => ({
+        value: String(o.id),
+        label: o.nome,
+      })),
+    };
   },
 
   buscarPorId: async (id: number): Promise<Professor> => {

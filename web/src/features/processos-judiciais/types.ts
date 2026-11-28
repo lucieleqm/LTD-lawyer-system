@@ -1,4 +1,7 @@
-import { AreaDireito, ProcessoStatus, Tribunal } from './constants';
+import { BaseResponse } from '@/types/baseResponse';
+import { OrgaoJulgador } from '../orgaos-julgadores/types';
+import { ProcessoStatus, Tribunal } from './constants';
+import { AreaDireito } from '../areas-direito/types';
 
 export interface ParteEnvolvida {
   id: number;
@@ -7,41 +10,31 @@ export interface ParteEnvolvida {
   especificacaoPapel?: string;
 }
 
-export interface Processo {
+export interface ProcessoJudicial extends BaseResponse {
   id: number;
-  numeroProcesso: string;
-  numeroProcessoPje: string;
+  numeroPje: string;
   areaDireito: AreaDireito;
-  tribunal: Tribunal;
+  orgaoJulgador: OrgaoJulgador;
   assunto: string;
-  vara: string;
   status: ProcessoStatus;
-  estagiarioId: number;
-  estagiarioNome: string;
-  advogadoId: number;
-  advogadoNome: string;
-  assistidoId: number;
-  assistidoNome: string;
+  dataDistribuicao: string;
   partesEnvolvidas: ParteEnvolvida[];
-  prazoFinal: string;
-  atualizadoEm: string;
-  criadoEm: string;
 }
 
 export interface ListarProcessosParams {
-  pageIndex: number;
-  pageSize: number;
+  pageIndex?: number;
+  pageSize?: number;
   termo?: string;
   areaDireito?: AreaDireito;
   tribunal?: Tribunal;
   status?: ProcessoStatus;
-  sort?: string[];
+  processoAdministrativoId?: number;
+  // sort?: string[];
 }
 
 export interface ProcessoListItem {
   id: number;
-  numeroProcesso: string;
-  numeroProcessoPje: string;
+  numeroPje: string;
   tribunal: Tribunal;
   areaDireito: AreaDireito;
   status: ProcessoStatus;
@@ -49,4 +42,10 @@ export interface ProcessoListItem {
   advogadoNome: string;
   estagiarioNome: string;
   prazoFinal: string;
+}
+
+export interface ProcessoJudicialSummary {
+  id: number;
+  numeroPje: string;
+  orgaoJulgadorNome: string;
 }

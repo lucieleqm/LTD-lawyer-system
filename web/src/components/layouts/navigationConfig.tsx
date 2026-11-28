@@ -4,9 +4,6 @@ import {
   IconFileText,
   IconClipboardList,
   IconSettings,
-  IconSchool,
-  IconGavel,
-  IconBriefcase,
 } from '@tabler/icons-react';
 import { Role } from '@/constants/roles';
 import { paths } from '@/routes/paths';
@@ -38,7 +35,39 @@ const topLevelItems: NavItem[] = [
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Gestão de Pessoas',
+    label: 'Casos',
+    icon: <IconClipboardList size={groupSize} />,
+    items: [
+      {
+        label: 'Assistidos',
+        to: paths.assistidos.lista,
+        requiredAction: 'assistidos:visualizar',
+      },
+      {
+        label: 'Processos Administrativos',
+        to: paths.processosAdministrativos.lista,
+        requiredAction: 'processosAdministrativos:visualizar',
+      },
+      {
+        label: 'Processos Judiciais',
+        to: paths.processosJudiciais.lista,
+        requiredAction: 'processosJudiciais:visualizar',
+      },
+    ],
+  },
+  {
+    label: 'Trabalho',
+    icon: <IconFileText size={groupSize} />,
+    items: [
+      {
+        label: 'Demandas',
+        to: paths.demandas.lista,
+        requiredAction: 'demandas:visualizar',
+      },
+    ],
+  },
+  {
+    label: 'Equipe',
     icon: <IconUsers size={groupSize} />,
     items: [
       {
@@ -60,27 +89,6 @@ const navGroups: NavGroup[] = [
         label: 'Advogados',
         to: paths.advogados.lista,
         requiredAction: 'advogados:visualizar',
-      },
-      {
-        label: 'Assistidos',
-        to: paths.assistidos.lista,
-        requiredAction: 'assistidos:visualizar',
-      },
-    ],
-  },
-  {
-    label: 'Trabalho Jurídico',
-    icon: <IconFileText size={groupSize} />,
-    items: [
-      {
-        label: 'Processos',
-        to: paths.processos.lista,
-        requiredAction: 'processos:visualizar',
-      },
-      {
-        label: 'Demandas',
-        to: paths.demandas.lista,
-        requiredAction: 'demandas:visualizar',
       },
     ],
   },

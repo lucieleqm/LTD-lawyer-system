@@ -7,35 +7,35 @@ import ListaProcessosPage from './pages/ListaProcessosPage';
 import DetalheProcessoPage from './pages/DetalheProcessoPage';
 import EditarProcessoPage from './pages/EditarProcessoPage';
 
-export const processosRoutes: RouteObject[] = [
+export const processosJudiciaisRoutes: RouteObject[] = [
   {
-    path: paths.processos.lista,
+    path: paths.processosJudiciais.lista,
     element: (
-      <RoleGuard action="processos:visualizar">
+      <RoleGuard action="processosJudiciais:visualizar">
         <ListaProcessosPage />
       </RoleGuard>
     ),
   },
   {
-    path: paths.processos.detalhe(':id'),
+    path: paths.processosJudiciais.detalhe(':id'),
     element: (
-      <RoleGuard action="processos:visualizar">
+      <RoleGuard action="processosJudiciais:visualizar">
         <DetalheProcessoPage />
       </RoleGuard>
     ),
   },
   {
-    path: paths.processos.novo,
+    path: paths.processosJudiciais.novo,
     element: (
-      <RoleGuard action="processos:criar">
+      <RoleGuard action="processosJudiciais:criar">
         <CriarProcessoPage />
       </RoleGuard>
     ),
   },
   {
-    path: paths.processos.editar(':id'),
+    path: paths.processosJudiciais.editar(':id'),
     element: (
-      <RoleGuard action="processos:editar">
+      <RoleGuard action="processosJudiciais:editar">
         <EditarProcessoPage />
       </RoleGuard>
     ),

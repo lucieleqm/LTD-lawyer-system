@@ -1,20 +1,17 @@
 package com.advocacia.estacio.modules.membros.professor;
 
-import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
-import com.advocacia.estacio.modules.atendimento.assistido.Assistido;
 import com.advocacia.estacio.modules.identidade.usuario.Usuario;
 import com.advocacia.estacio.modules.identidade.usuario.UsuarioService;
 import com.advocacia.estacio.modules.identidade.usuario.UsuarioRole;
-import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
+import com.advocacia.estacio.shared.pagination.Paginacao;
+import com.advocacia.estacio.shared.pagination.SliceResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -38,10 +35,14 @@ public class ProfessorService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProfessorDTO.OptionResponse> listarOpcoes(String nome) {
-        Pageable limite = PageRequest.of(0, 20);
-        List<UsuarioStatus> statusPermitidos = List.of(UsuarioStatus.ATIVO, UsuarioStatus.BLOQUEADO);
-        return professorRepository.buscarAtivosPorNome(nome, statusPermitidos, limite);
+    public SliceResponse<ProfessorDTO.Summary> listarOpcoes(String nome, int page) {
+        Pageable pageable = Paginacao.opcoes(page, Sort.by("pessoa.nome").ascending().and(Sort.by("id")));
+        String filtro = (nome == null) ? "" : nome.trim();
+
+        return SliceResponse.de(
+                professorRepository.buscarOpcoesPorNome(filtro, pageable),
+                ProfessorDTO.Summary::new
+        );
     }
 
     @Transactional(readOnly = true)

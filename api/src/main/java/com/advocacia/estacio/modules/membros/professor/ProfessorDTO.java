@@ -40,10 +40,10 @@ public interface ProfessorDTO {
             PessoaDTO.Response pessoa,
             UsuarioDTO.Response usuario
     ) {
-        public Response (Professor professor) {
+        public Response(Professor professor) {
             this(
                     professor.getId(),
-                    new PessoaDTO.Response( professor.getPessoa()),
+                    new PessoaDTO.Response(professor.getPessoa()),
                     new UsuarioDTO.Response(professor.getPessoa().getUsuario())
             );
         }
@@ -71,17 +71,24 @@ public interface ProfessorDTO {
     @Schema(name = "ProfessorSearchFilter")
     record SearchFilter(
             String nome,
-            UsuarioStatus usuarioStatus){}
+            UsuarioStatus usuarioStatus) {
+    }
 
-    @Schema(name = "ProfessorOptionResponse")
-    record OptionResponse(
+    @Schema(name = "ProfessorSummary")
+    record Summary(
             Long id,
             String nome
-    ) {}
+    ) {
+
+        public Summary(Professor p) {
+            this(p.getId(), p.getPessoa().getNome());
+        }
+    }
 
     @Schema(name = "ProfessorUpdateRequest")
     record UpdateRequest(
             String nome,
             @Pattern(regexp = "^\\d{8,11}$", message = "Informe um número de telefone válido") String telefone
-    ) {}
+    ) {
+    }
 }

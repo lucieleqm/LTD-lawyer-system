@@ -2,6 +2,7 @@ import { api } from '@/lib/api/axios';
 import { OrgaoJulgador, OrgaoJulgadorSummary } from '../types';
 import { PageResponse } from '@/types/pageResponse';
 import { OrgaoJulgadorRequest } from '../schema';
+import { Option, SliceResponse } from '@/types/sliceResponse';
 
 interface ListarOrgaosJulgadoresParams {
   pageIndex: number;
@@ -21,17 +22,21 @@ export const orgaosJulgadoresService = {
     return data;
   },
 
-  listarOpcoes: async (
-    termo?: string,
-  ): Promise<{ value: string; label: string }[]> => {
-    const { data } = await api.get('orgaos-julgadores/opcoes', {
-      params: { nome: termo || undefined },
-    });
+  listarOpcoes: async (termo?: string): Promise<SliceResponse<Option>> => {
+    const { data } = await api.get<SliceResponse<OrgaoJulgadorSummary>>(
+      'orgaos-julgadores/opcoes',
+      {
+        params: { nome: termo || undefined },
+      },
+    );
 
-    return data.map((orgaoJulgador: OrgaoJulgadorSummary) => ({
-      value: String(orgaoJulgador.id),
-      label: orgaoJulgador.nome,
-    }));
+    return {
+      ...data,
+      content: data.content.map((o) => ({
+        value: String(o.id),
+        label: o.nome,
+      })),
+    };
   },
 
   buscarPorId: async (id: number): Promise<OrgaoJulgador> => {

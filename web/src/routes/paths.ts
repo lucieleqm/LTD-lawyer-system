@@ -1,3 +1,26 @@
+import { assistidosPaths } from '@/features/assistidos/paths';
+import { processosAdministrativosPaths } from '@/features/processos-admistrativos/paths';
+import { processosJudiciaisPaths } from '@/features/processos-judiciais/paths';
+
+type IdParam = string | number;
+
+/**
+ * Gera o conjunto padrão de caminhos de um módulo.
+ * Use em cada feature para montar as URLs de navegação e estenda se houver telas extras.
+ *
+ * @param basePath Caminho base da rota no frontend (ex.: `'/processos-administrativos'`).
+ */
+export function criarPaths(basePath: string) {
+  const cleanBase = basePath.replace(/\/+$/, '');
+
+  return {
+    lista: cleanBase,
+    detalhe: (id: IdParam) => `${cleanBase}/${id}`,
+    novo: `${cleanBase}/novo`,
+    editar: (id: IdParam) => `${cleanBase}/${id}/editar`,
+  } as const;
+}
+
 export const paths = {
   login: '/login',
   esqueciSenha: '/esqueci-senha',
@@ -10,12 +33,14 @@ export const paths = {
     novo: '/administrativo/novo',
     editar: (id: string | number) => `/administrativo/${id}/editar`,
   },
+  processosJudiciais: processosJudiciaisPaths,
   processos: {
     lista: '/processos',
     detalhe: (id: string | number) => `/processos/${id}`,
     novo: '/processos/novo',
     editar: (id: string | number) => `/processos/${id}/editar`,
   },
+  processosAdministrativos: processosAdministrativosPaths,
   orgaosJulgadores: {
     lista: '/orgaos-julgadores',
     detalhe: (id: string | number) => `/orgaos-julgadores/${id}`,
@@ -64,12 +89,7 @@ export const paths = {
     novo: '/funcionarios/novo',
     editar: (id: string | number) => `/funcionarios/${id}/editar`,
   },
-  assistidos: {
-    lista: '/assistidos',
-    detalhe: (id: string | number) => `/assistidos/${id}`,
-    novo: '/assistidos/novo',
-    editar: (id: string | number) => `/assistidos/${id}/editar`,
-  },
+  assistidos: assistidosPaths,
   configuracoes: '/configuracoes',
   usuarios: '/usuarios',
 } as const;

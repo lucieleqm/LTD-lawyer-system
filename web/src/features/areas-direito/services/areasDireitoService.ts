@@ -2,6 +2,7 @@ import { api } from '@/lib/api/axios';
 import { AreaDireito, AreaDireitoSummary } from '../types';
 import { PageResponse } from '@/types/pageResponse';
 import { AreaDireitoRequest } from '../schema';
+import { Option, SliceResponse } from '@/types/sliceResponse';
 
 interface ListarAreasDireitoParams {
   pageIndex: number;
@@ -21,17 +22,21 @@ export const areasDireitoService = {
     return data;
   },
 
-  listarOpcoes: async (
-    termo?: string,
-  ): Promise<{ value: string; label: string }[]> => {
-    const { data } = await api.get('areas-direito/opcoes', {
-      params: { nome: termo || undefined },
-    });
+  listarOpcoes: async (termo?: string): Promise<SliceResponse<Option>> => {
+    const { data } = await api.get<SliceResponse<AreaDireitoSummary>>(
+      'areas-direito/opcoes',
+      {
+        params: { nome: termo || undefined },
+      },
+    );
 
-    return data.map((orgaoJulgador: AreaDireitoSummary) => ({
-      value: String(orgaoJulgador.id),
-      label: orgaoJulgador.nome,
-    }));
+    return {
+      ...data,
+      content: data.content.map((a) => ({
+        value: String(a.id),
+        label: a.nome,
+      })),
+    };
   },
 
   buscarPorId: async (id: number): Promise<AreaDireito> => {

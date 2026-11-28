@@ -3,12 +3,12 @@ package com.advocacia.estacio.modules.membros.advogado;
 import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.Optional;
 
 interface AdvogadoRepository extends JpaRepository<Advogado, Long> {
@@ -32,16 +32,14 @@ interface AdvogadoRepository extends JpaRepository<Advogado, Long> {
     );
 
     @Query("""
-        SELECT new com.advocacia.estacio.modules.membros.advogado.AdvogadoDTO$OptionResponse(a.id, p.nome)
-        FROM Advogado a
-        JOIN a.pessoa p
-        JOIN p.usuario u
-        WHERE (:nome IS NULL OR LOWER(p.nome) LIKE LOWER(CONCAT('%', :nome, '%')))
-        AND u.status IN :status
-    """)
-    List<AdvogadoDTO.OptionResponse> buscarAtivosPorNome(
+                SELECT adv
+                FROM Advogado adv
+                JOIN adv.pessoa p
+                WHERE (:nome IS NULL OR LOWER(p.nome) LIKE LOWER(CONCAT('%', :nome, '%')))
+            """)
+    @EntityGraph(attributePaths = {"pessoa"})
+    Slice<Advogado> buscarOpcoesPorNome(
             @Param("nome") String nome,
-            @Param("status") List<UsuarioStatus> status,
             Pageable pageable
     );
 

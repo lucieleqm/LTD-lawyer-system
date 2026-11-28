@@ -1,5 +1,6 @@
 package com.advocacia.estacio.modules.atendimento.assistido;
 
+import com.advocacia.estacio.shared.pagination.SliceResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -10,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/assistidos")
@@ -44,9 +43,10 @@ public class AssistidoController {
 	}
 
 	@GetMapping("/opcoes")
-	public ResponseEntity<List<AssistidoDTO.Summary>> listarOpcoes(
-			@RequestParam(defaultValue = "") String nome) {
-		var response = assistidoService.listarOpcoes(nome);
+	public ResponseEntity<SliceResponse<AssistidoDTO.Summary>> listarOpcoes(
+			@RequestParam(defaultValue = "") String nome,
+			@RequestParam(defaultValue = "0") int page) {
+		var response = assistidoService.listarOpcoes(nome, page);
 		return ResponseEntity.ok(response);
 	}
 

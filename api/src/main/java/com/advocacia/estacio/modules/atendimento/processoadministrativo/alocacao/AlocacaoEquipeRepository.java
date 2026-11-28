@@ -17,7 +17,11 @@ public interface AlocacaoEquipeRepository extends JpaRepository<AlocacaoEquipe, 
     @EntityGraph(attributePaths = {"professor.pessoa", "advogado.pessoa"})
     Optional<AlocacaoEquipe> findByIdAndProcessoAdministrativoId(Long id, Long processoId);
 
-    /** Vigentes primeiro (fim nulo), depois as mais recentes. */
+    /** Mais recentes primeiro; a vigente é sempre a mais recente do seu papel. */
     @EntityGraph(attributePaths = {"professor.pessoa", "advogado.pessoa"})
-    List<AlocacaoEquipe> findByProcessoAdministrativoIdOrderByIdDesc(Long processoId);
+    List<AlocacaoEquipe> findByProcessoAdministrativoIdOrderByCriadoEmDescIdDesc(Long processoId);
+
+    /** Equipe vigente do caso em uma só query (professor e advogado). */
+    @EntityGraph(attributePaths = {"professor.pessoa", "advogado.pessoa"})
+    List<AlocacaoEquipe> findByProcessoAdministrativoIdAndEncerradoEmIsNull(Long processoId);
 }

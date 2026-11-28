@@ -5,7 +5,6 @@ import com.advocacia.estacio.modules.identidade.pessoa.Pessoa;
 import com.advocacia.estacio.modules.identidade.pessoa.PessoaDTO;
 import com.advocacia.estacio.modules.identidade.pessoa.enderecos.Endereco;
 import com.advocacia.estacio.modules.identidade.pessoa.enderecos.EnderecoDTO;
-import com.advocacia.estacio.modules.judicial.areadireito.AreaDireito;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;

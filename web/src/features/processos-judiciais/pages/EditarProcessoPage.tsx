@@ -1,22 +1,22 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { Processo } from '../types';
+import { ProcessoJudicial } from '../types';
 import { useEffect, useState } from 'react';
 import {
   areaDireitoLabel,
   papelNoProcessoLabel,
   tribunalLabel,
 } from '../constants';
-import { processosService } from '../services/processosService';
+
 import { AtualizarProcessoRequest } from '../schema';
 import { notifications } from '@mantine/notifications';
 import { paths } from '@/routes/paths';
-import { Center, Loader } from '@mantine/core';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { ProcessoForm } from '../components/ProcessoForm';
+import { ProcessoJudicialForm } from '../components/ProcessoForm';
 import { LoadingState } from '@/components/ui/LoadingState';
+import { processosJudiciaisService } from '../services/processosJudiciaisService';
 
-function paraValoresDoForm(processo: Processo) {
+function paraValoresDoForm(processo: ProcessoJudicial) {
   return {
     numeroProcessoPje: processo.numeroProcessoPje,
     areaDireito: processo.areaDireito,
@@ -39,16 +39,9 @@ export default function EditarProcessoPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [processo, setProcesso] = useState<Processo | null>(null);
+  const [processo, setProcesso] = useState<ProcessoJudicial | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const opcoesTribunais = Object.entries(tribunalLabel).map(
-    ([value, label]) => ({ value, label }),
-  );
-
-  const opcoesAreasDireito = Object.entries(areaDireitoLabel).map(
-    ([value, label]) => ({ value, label }),
-  );
   const opcoesPapeis = Object.entries(papelNoProcessoLabel).map(
     ([value, label]) => ({ value, label }),
   );
@@ -56,14 +49,14 @@ export default function EditarProcessoPage() {
   useEffect(() => {
     if (!id) return;
 
-    processosService
+    processosJudiciaisService
       .buscarPorId(Number(id))
       .then(setProcesso)
       .finally(() => setIsLoading(false));
   }, [id]);
 
   async function handleSalvar(dados: AtualizarProcessoRequest) {
-    await processosService.atualizar(Number(id), dados);
+    await processosJudiciaisService.atualizar(Number(id), dados);
     notifications.show({
       message: 'Processo atualizado com sucesso',
       color: 'teal',
@@ -81,14 +74,12 @@ export default function EditarProcessoPage() {
 
   return (
     <div>
-      <PageHeader title="Editar Processo" />
-      <ProcessoForm
+      <PageHeader title="Editar Processo Judicial" />
+      <ProcessoJudicialForm
         modo="editar"
         valoresIniciais={paraValoresDoForm(processo)}
         onSubmit={handleSalvar}
-        opcoesAreasDireito={opcoesAreasDireito}
         opcoesPapeis={opcoesPapeis}
-        opcoesTribunais={opcoesTribunais}
       />
     </div>
   );

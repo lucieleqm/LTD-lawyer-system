@@ -39,19 +39,6 @@ export const assistidosService = {
     };
   },
 
-  // listarOpcoes: async (
-  //   termo?: string,
-  // ): Promise<{ value: string; label: string }[]> => {
-  //   const { data } = await api.get('assistidos/opcoes', {
-  //     params: { nome: termo || undefined },
-  //   });
-
-  //   return data.map((assistido: AssistidoOption) => ({
-  //     value: String(assistido.id),
-  //     label: assistido.nome,
-  //   }));
-  // },
-
   buscarPorId: async (id: number): Promise<Assistido> => {
     const { data } = await api.get(`/assistidos/${id}`);
     return data;

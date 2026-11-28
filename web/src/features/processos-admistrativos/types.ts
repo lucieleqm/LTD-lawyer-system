@@ -6,17 +6,18 @@ export interface ProcessoAdministrativo {
   id: number;
   numero: string;
   titulo: string;
-  descricao: string | null;
+  descricao: string;
   status: StatusProcessoAdministrativo;
   assistido: AssistidoListItem;
   areaDireito: AreaDireitoSummary;
-  motivoEncerramento: MotivoEncerramento | null;
-  observacaoEncerramento: string | null;
-  encerradoEm: string | null;
+  equipe: EquipeAtual;
+  motivoEncerramento: MotivoEncerramento;
+  observacaoEncerramento: string;
+  encerradoEm: string;
   criadoEm: string;
-  atualizadoEm: string | null;
+  atualizadoEm: string;
   criadoPor: string;
-  atualizadoPor: string | null;
+  atualizadoPor: string;
 }
 
 export interface ProcessoAdministrativoListResponse {
@@ -34,4 +35,49 @@ export interface ProcessoAdministrativoSummary {
   numero: string;
   titulo: string;
   assistidoNome: string;
+}
+
+export interface ProcessoAdministrativoParams {
+  pageIndex: number;
+  pageSize: number;
+  termo: string;
+  areaDireito: string;
+  tribunal: string;
+  status: StatusProcessoAdministrativo;
+  sort: string;
+}
+
+export type PapelCaso = 'PROFESSOR' | 'ADVOGADO';
+
+export interface ResponsavelSummary {
+  id: number;
+  nome: string;
+}
+
+/** Responsável vigente de um papel, com o início da alocação. */
+export interface ResponsavelAlocado extends ResponsavelSummary {
+  desde: string;
+}
+
+export interface EquipeAtual {
+  professor: ResponsavelAlocado | null;
+  advogado: ResponsavelAlocado | null;
+}
+
+export interface AlocacaoEquipe {
+  id: number;
+  papel: PapelCaso;
+  responsavel: ResponsavelSummary;
+  criadoEm: string;
+  encerradoEm: string | null;
+  vigente: boolean;
+  motivoTroca: string | null;
+  criadoPor: string;
+}
+
+export interface AlocarRequest {
+  papel: PapelCaso;
+  responsavelId: number;
+  motivoTroca?: string;
+  reatribuirDemandasAbertas: boolean;
 }

@@ -36,9 +36,16 @@ public class AlocacaoEquipeService {
 
     @Transactional(readOnly = true)
     public List<AlocacaoEquipeDTO.Response> listarPorProcesso(Long processoId) {
-        return repository.findByProcessoAdministrativoIdOrderByIdDesc(processoId).stream()
+        return repository.findByProcessoAdministrativoIdOrderByCriadoEmDescIdDesc(processoId).stream()
                 .map(AlocacaoEquipeMapper::toResponse)
                 .toList();
+    }
+
+    /** Equipe vigente do caso, para compor a response do processo administrativo. */
+    @Transactional(readOnly = true)
+    public AlocacaoEquipeDTO.EquipeAtual equipeAtual(Long processoId) {
+        return AlocacaoEquipeMapper.toEquipeAtual(
+                repository.findByProcessoAdministrativoIdAndEncerradoEmIsNull(processoId));
     }
 
     /**

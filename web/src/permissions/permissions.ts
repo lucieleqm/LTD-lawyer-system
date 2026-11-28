@@ -1,6 +1,14 @@
 import { ROLE, Role } from '@/constants/roles';
+import { processosAdministrativosPermissions } from '@/features/processos-admistrativos/permissions';
+import { processosJudiciaisPermissions } from '@/features/processos-judiciais/permissions';
 
+/**
+ * Agrega os mapas de permissão de cada feature em um único registro tipado.
+ * Novas ações devem ser declaradas no `permissions.ts` da própria feature e espalhadas aqui.
+ */
 const permissions = {
+  ...processosAdministrativosPermissions,
+  ...processosJudiciaisPermissions,
   // Tribunais
   'tribunais:criar': [ROLE.ADMIN],
   'tribunais:editar': [ROLE.ADMIN],
@@ -18,16 +26,6 @@ const permissions = {
   'areasDireito:criar': [ROLE.ADMIN],
   'areasDireito:editar': [ROLE.ADMIN],
   'areasDireito:visualizar': [ROLE.ADMIN],
-
-  // Processos
-  'processos:criar': [ROLE.COORDENADOR_DO_CURSO, ROLE.ADMIN],
-  'processos:editar': [ROLE.COORDENADOR_DO_CURSO, ROLE.ADMIN],
-  'processos:visualizar': [
-    ROLE.COORDENADOR_DO_CURSO,
-    ROLE.ADMIN,
-    ROLE.ESTAGIARIO,
-    ROLE.ADVOGADO,
-  ],
 
   // Demandas
   'demandas:criar': [ROLE.COORDENADOR_DO_CURSO, ROLE.PROFESSOR, ROLE.ADMIN],

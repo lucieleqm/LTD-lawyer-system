@@ -67,7 +67,7 @@ export function MainLayout() {
               hiddenFrom="sm"
               size="sm"
             />
-    
+
             <Burger
               opened={desktopAberto}
               onClick={toggleDesktop}
@@ -154,7 +154,6 @@ export function MainLayout() {
               label={grupo.label}
               leftSection={grupo.icon}
               childrenOffset={28}
-              defaultOpened
               className={classes.navGroup}
               mb={4}
             >

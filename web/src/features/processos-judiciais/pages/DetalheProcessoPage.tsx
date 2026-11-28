@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Processo } from '../types';
-import { processosService } from '../services/processosService';
+
 import { LoadingState } from '@/components/ui/LoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
@@ -21,20 +20,23 @@ import {
 } from '../constants';
 import { usePermission } from '@/features/auth/hooks/usePermission';
 import { EditButton } from '@/components/ui/EditButton';
+import { processosJudiciaisService } from '../services/processosJudiciaisService';
+import { ProcessoJudicial } from '../types';
+import { AuditoriaSection } from '@/components/ui/detail/AuditoriaSection';
 
 export default function DetalheProcessoPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [processo, setProcesso] = useState<Processo | null>(null);
+  const [processo, setProcesso] = useState<ProcessoJudicial | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const podeEditar = usePermission('processos:editar');
+  const podeEditar = usePermission('processosJudiciais:editar');
 
   function carregar() {
     if (!id) return;
     setIsLoading(true);
-    processosService
+    processosJudiciaisService
       .buscarPorId(Number(id))
       .then(setProcesso)
       .finally(() => setIsLoading(false));
@@ -48,11 +50,11 @@ export default function DetalheProcessoPage() {
   return (
     <DetailShell>
       <DetailHeader
-        title={`Processo ${processo.numeroProcesso}`}
+        title={`Processo ${processo.numeroPje}`}
         breadcrumbs={[
           { label: 'Início', link: paths.home },
-          { label: 'Processos', link: paths.processos.lista },
-          { label: `Processo ${processo.numeroProcesso}` },
+          { label: 'Processos Judiciais', link: paths.processos.lista },
+          { label: `Processo ${processo.numeroPje}` },
         ]}
         actions={
           podeEditar && (
@@ -65,48 +67,38 @@ export default function DetalheProcessoPage() {
 
       <DetailSection title="Informações Gerais">
         <DetailField
-          label="Número do Processo"
-          value={processo.numeroProcesso}
-        />
-        <DetailField
-          label="Número Pje do Processo"
-          value={processo.numeroProcessoPje}
-        />
-
-        <DetailField
-          label="Prazo Final"
-          value={formatarData(processo.prazoFinal)}
-        />
-
-        <DetailField label="Estagiário" value={processo.estagiarioNome} />
-        <DetailField label="Advogado" value={processo.advogadoNome} />
-        <DetailField label="Assistido" value={processo.assistidoNome} />
-
-        <DetailField
-          label="Área do Direito"
-          value={areaDireitoLabel[processo.areaDireito]}
-        />
-        <DetailField
-          label="Tribunal"
-          value={tribunalLabel[processo.tribunal]}
-        />
-        <DetailField label="Vara" value={processo.vara} />
-        <DetailField label="Assunto" value={processo.assunto} />
-
-        <DetailField
           label="Status"
           value={processoStatusLabel[processo.status]}
         />
 
+        <DetailField label="Número Pje" value={processo.numeroPje} />
+
         <DetailField
-          label="Criado em"
-          value={formatarData(processo.criadoEm)}
+          label="Área do Direito"
+          value={processo.areaDireito.nome}
         />
 
         <DetailField
-          label="Última atualização"
-          value={formatarData(processo.atualizadoEm)}
+          label="Tribunal"
+          value={processo.orgaoJulgador.tribunal.nome}
         />
+
+        <DetailField
+          label="Instância"
+          value={processo.orgaoJulgador.instancia}
+        />
+
+        <DetailField
+          label="Órgão Julgador"
+          value={processo.orgaoJulgador.nome}
+        />
+
+        <DetailField
+          label="Data de Distribuição"
+          value={formatarData(processo.dataDistribuicao)}
+        />
+
+        <DetailField label="Assunto" value={processo.assunto} />
       </DetailSection>
 
       <DetailSection title="Outras Partes Envolvidas">
@@ -157,6 +149,8 @@ export default function DetalheProcessoPage() {
           </Text>
         )}
       </DetailSection>
+
+      <AuditoriaSection />
     </DetailShell>
   );
 }

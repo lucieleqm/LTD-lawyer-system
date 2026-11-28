@@ -7,6 +7,7 @@ import com.advocacia.estacio.modules.identidade.pessoa.enderecos.EnderecoDTO;
 import com.advocacia.estacio.modules.identidade.usuario.Usuario;
 import com.advocacia.estacio.modules.identidade.usuario.UsuarioDTO;
 import com.advocacia.estacio.modules.identidade.usuario.UsuarioStatus;
+import com.advocacia.estacio.modules.membros.professor.Professor;
 import com.advocacia.estacio.shared.validations.MaiorDeIdade;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -90,11 +91,15 @@ public interface AdvogadoDTO {
             UsuarioStatus usuarioStatus) {
     }
 
-    @Schema(name = "AdvogadoOptionResponse")
-    record OptionResponse(
+    @Schema(name = "AdvogadoSummary")
+    record Summary(
             Long id,
             String nome
     ) {
+
+        public Summary(Advogado a) {
+            this(a.getId(), a.getPessoa().getNome());
+        }
     }
 
     @Schema(name = "AdvogadoUpdateRequest")

@@ -1,6 +1,7 @@
 package com.advocacia.estacio.modules.atendimento.processoadministrativo;
 
 import com.advocacia.estacio.modules.atendimento.assistido.AssistidoDTO;
+import com.advocacia.estacio.modules.atendimento.processoadministrativo.alocacao.AlocacaoEquipeDTO;
 import com.advocacia.estacio.modules.judicial.areadireito.AreaDireitoDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -64,6 +65,7 @@ public interface ProcessoAdministrativoDTO {
             StatusProcessoAdministrativo status,
             AssistidoDTO.Summary assistido,
             AreaDireitoDTO.Summary areaDireito,
+            AlocacaoEquipeDTO.EquipeAtual equipe,
             MotivoEncerramento motivoEncerramento,
             String observacaoEncerramento,
             LocalDateTime encerradoEm,

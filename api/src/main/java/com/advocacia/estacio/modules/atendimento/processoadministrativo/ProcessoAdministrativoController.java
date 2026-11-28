@@ -86,8 +86,9 @@ public class ProcessoAdministrativoController {
         return ResponseEntity.ok(service.listarAlocacoes(id));
     }
 
-    @Operation(summary = "Troca o professor ou advogado responsável",
-            description = "Fecha a alocação vigente e abre uma nova.")
+    @Operation(summary = "Aloca ou troca o professor ou advogado responsável",
+            description = "Se já houver responsável vigente no papel, encerra-o e abre o novo, "
+                    + "exigindo o motivo da troca. Pode levar as demandas em aberto para o novo responsável.")
     @PostMapping("/{id}/alocacoes")
     public ResponseEntity<AlocacaoEquipeDTO.Response> alocar(
             @PathVariable Long id,

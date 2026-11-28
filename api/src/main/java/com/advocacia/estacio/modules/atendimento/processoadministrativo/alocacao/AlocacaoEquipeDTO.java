@@ -49,4 +49,16 @@ public interface AlocacaoEquipeDTO {
             LocalDateTime criadoEm,
             String criadoPor
     ) {}
+
+    /** Responsável vigente de um papel, com o início da alocação. */
+    @Schema(name = "AlocacaoEquipeResponsavelAlocado")
+    record ResponsavelAlocado(Long id, String nome, LocalDateTime desde) {}
+
+    /** Equipe vigente do caso. Cada papel pode estar vazio: o caso nasce sem equipe. */
+    @Schema(name = "AlocacaoEquipeEquipeAtual")
+    record EquipeAtual(ResponsavelAlocado professor, ResponsavelAlocado advogado) {
+        public static EquipeAtual vazia() {
+            return new EquipeAtual(null, null);
+        }
+    }
 }

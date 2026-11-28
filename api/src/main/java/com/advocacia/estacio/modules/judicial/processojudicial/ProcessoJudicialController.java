@@ -12,7 +12,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 
 @RestController
-@RequestMapping("api/v1/processos")
+@RequestMapping("api/v1/processos-judiciais")
 @RequiredArgsConstructor
 public class ProcessoJudicialController {
 
@@ -22,7 +22,7 @@ public class ProcessoJudicialController {
 	public ResponseEntity<ProcessoJudicialDTO.Response> cadastrar(
 			@RequestBody @Valid ProcessoJudicialDTO.CreateRequest req, UriComponentsBuilder uriBuilder) {
         var response = processoJudicialService.cadastrar(req);
-        var uri = uriBuilder.path("/api/v1/processos/{id}").buildAndExpand(response.id()).toUri();
+        var uri = uriBuilder.path("/api/v1/processos-judiciais/{id}").buildAndExpand(response.id()).toUri();
 		return ResponseEntity.created(uri).body(response);
 	}
 

@@ -45,7 +45,7 @@ public class ProcessoAdministrativoService {
         // sequencial por último: sequences não são transacionais e falhas anteriores
         // deixariam buracos na numeração
         processo.atribuirNumero(gerarNumero());
-        return ProcessoAdministrativoMapper.toResponse(repository.save(processo));
+        return ProcessoAdministrativoMapper.toResponse(repository.save(processo), AlocacaoEquipeDTO.EquipeAtual.vazia());
     }
 
     @Transactional(readOnly = true)
@@ -68,10 +68,12 @@ public class ProcessoAdministrativoService {
 
     @Transactional(readOnly = true)
     public ProcessoAdministrativoDTO.Response buscarPorId(Long id) {
-        return ProcessoAdministrativoMapper.toResponse(buscarEntidade(id));
+        return responder(buscarEntidade(id));
     }
 
-    /** Usado por demanda e processo judicial para vincular a um caso ainda aberto. */
+    /**
+     * Usado por demanda e processo judicial para vincular a um caso ainda aberto.
+     */
     @Transactional(readOnly = true)
     public ProcessoAdministrativo obterAbertoParaVinculo(Long id) {
         ProcessoAdministrativo processo = buscarEntidade(id);
@@ -95,7 +97,7 @@ public class ProcessoAdministrativoService {
         }
 
         processo.atualizar(req.titulo().strip(), textoOuNulo(req.descricao()), area);
-        return ProcessoAdministrativoMapper.toResponse(processo);
+        return responder(processo);
     }
 
     // ------------------------------------------------------------------
@@ -113,7 +115,7 @@ public class ProcessoAdministrativoService {
         }
 
         processo.iniciarAndamento();
-        return ProcessoAdministrativoMapper.toResponse(processo);
+        return responder(processo);
     }
 
     @Transactional
@@ -127,14 +129,14 @@ public class ProcessoAdministrativoService {
 //        }
 
         processo.encerrar(req.motivo(), req.observacao());
-        return ProcessoAdministrativoMapper.toResponse(processo);
+        return responder(processo);
     }
 
     @Transactional
     public ProcessoAdministrativoDTO.Response reabrir(Long id) {
         ProcessoAdministrativo processo = buscarEntidade(id);
         processo.reabrir();
-        return ProcessoAdministrativoMapper.toResponse(processo);
+        return responder(processo);
     }
 
 
@@ -158,6 +160,12 @@ public class ProcessoAdministrativoService {
     // ------------------------------------------------------------------
     // Internos
     // ------------------------------------------------------------------
+
+    /** Compõe a response com a equipe vigente (uma query) em qualquer operação que devolve o caso. */
+    private ProcessoAdministrativoDTO.Response responder(ProcessoAdministrativo processo) {
+        return ProcessoAdministrativoMapper.toResponse(
+                processo, alocacaoEquipeService.equipeAtual(processo.getId()));
+    }
 
     private ProcessoAdministrativo buscarEntidade(Long id) {
         return repository.findById(id)

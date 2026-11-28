@@ -2,18 +2,15 @@ package com.advocacia.estacio.modules.atendimento.assistido;
 
 import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
 import com.advocacia.estacio.modules.identidade.pessoa.enderecos.EnderecoService;
-import com.advocacia.estacio.modules.judicial.areadireito.AreaDireito;
+import com.advocacia.estacio.shared.pagination.Paginacao;
+import com.advocacia.estacio.shared.pagination.SliceResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
 import com.advocacia.estacio.modules.identidade.pessoa.enderecos.Endereco;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -31,9 +28,14 @@ public class AssistidoService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<AssistidoDTO.Summary> listarOpcoes(String nome) {
-		Pageable limite = PageRequest.of(0, 20);
-		return  assistidoRepository.buscarOpcoesPorNome(nome, limite);
+	public SliceResponse<AssistidoDTO.Summary> listarOpcoes(String nome, int page) {
+		Pageable pageable = Paginacao.opcoes(page, Sort.by("pessoa.nome").ascending().and(Sort.by("id")));
+		String filtro = (nome == null) ? "" : nome.trim();
+
+		return SliceResponse.de(
+				assistidoRepository.buscarOpcoesPorNome(filtro, pageable),
+				AssistidoDTO.Summary::new
+		);
 	}
 
 	@Transactional(readOnly = true)

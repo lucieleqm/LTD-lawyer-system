@@ -18,7 +18,7 @@ export interface BreadcrumbItem {
 export interface PageHeaderProps extends BoxProps {
   title?: string;
   icon?: ReactElement<IconProps>;
-  description?: string;
+  description?: React.ReactNode;
   breadcrumbs?: BreadcrumbItem[];
 }
 

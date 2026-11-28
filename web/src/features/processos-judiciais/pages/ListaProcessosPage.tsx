@@ -12,7 +12,7 @@ import {
 } from '../constants';
 import { useListaPaginada } from '@/hooks/useListaPaginada';
 import { ProcessoListItem } from '../types';
-import { processosService } from '../services/processosService';
+import { processosJudiciaisService } from '../services/processosJudiciaisService';
 import { useMemo } from 'react';
 import { getProcessosColumns } from '../components/processosColumns';
 import { paths } from '@/routes/paths';
@@ -32,8 +32,8 @@ interface FiltroProcessos {
 export default function ListaProcessosPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const podeCriar = usePermission('processos:criar');
-  const podeEditar = usePermission('processos:editar');
+  const podeCriar = usePermission('processosJudiciais:criar');
+  const podeEditar = usePermission('processosJudiciais:editar');
 
   const {
     dados,
@@ -47,15 +47,15 @@ export default function ListaProcessosPage() {
     filtro,
     setFiltro,
   } = useListaPaginada<ProcessoListItem, FiltroProcessos>({
-    fetchFn: processosService.listar,
+    fetchFn: processosJudiciaisService.listar,
     filtroInicial: { termo: '' },
   });
 
   const columns = useMemo(
     () =>
       getProcessosColumns({
-        onEditar: (id) => navigate(paths.processos.editar(id)),
-        onVerDetalhe: (id) => navigate(paths.processos.detalhe(id)),
+        onEditar: (id) => navigate(paths.processosJudiciais.editar(id)),
+        onVerDetalhe: (id) => navigate(paths.processosJudiciais.detalhe(id)),
         podeEditar,
         role: user!.role,
       }),
@@ -64,14 +64,14 @@ export default function ListaProcessosPage() {
 
   return (
     <ListLayout
-      title="Processos"
+      title="Processos Judiciais"
       description="Listagem de processos do sistema."
       breadcrumbs={[
         { label: 'Início', link: paths.home },
-        { label: 'Processos' },
+        { label: 'Processos Judiciais' },
       ]}
       canCreate={podeCriar}
-      onCreate={() => navigate(paths.processos.novo)}
+      onCreate={() => navigate(paths.processosJudiciais.novo)}
       createButtonText="Novo Processo"
       searchProps={{
         value: filtro.termo,

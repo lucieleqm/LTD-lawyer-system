@@ -18,11 +18,12 @@ import { advogadosRoutes } from '@/features/advogados/routes';
 import { assistidosRoutes } from '@/features/assistidos/routes';
 import { administrativoRoutes } from '@/features/equipe-administrativa/routes';
 import { demandasRoutes } from '@/features/demandas/routes';
-import { processosRoutes } from '@/features/processos/routes';
+import { processosJudiciaisRoutes } from '@/features/processos-judiciais/routes';
 import { professoresRoutes } from '@/features/professores/routes';
 import { tribunaisRoutes } from '@/features/tribunais/routes';
 import { areasDireitoRoutes } from '@/features/areas-direito/routes';
 import { orgaosJulgadoresRoutes } from '@/features/orgaos-julgadores/routes';
+import { processosAdministrativosRoutes } from '@/features/processos-admistrativos/routes';
 
 export const router = createBrowserRouter([
   {
@@ -50,10 +51,11 @@ export const router = createBrowserRouter([
           ...assistidosRoutes,
           ...administrativoRoutes,
           ...demandasRoutes,
-          ...processosRoutes,
+          ...processosAdministrativosRoutes,
           ...tribunaisRoutes,
           ...areasDireitoRoutes,
           ...orgaosJulgadoresRoutes,
+          ...processosJudiciaisRoutes,
         ],
       },
     ],
