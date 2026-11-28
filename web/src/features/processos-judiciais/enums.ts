@@ -1,0 +1,23 @@
+// Valores que o back devolve como enum. Mantenha idênticos aos do Java.
+
+export const STATUS_PROCESSO_JUDICIAL = [
+  'TRAMITANDO',
+  'SUSPENSO',
+  'ARQUIVADO',
+  'EXTINTO',
+] as const;
+export type StatusProcessoJudicial = (typeof STATUS_PROCESSO_JUDICIAL)[number];
+
+export const PAPEIS_NO_PROCESSO = {
+  AUTOR_REQUERENTE: 'AUTOR_REQUERENTE',
+  REU_REQUERIDO: 'REU_REQUERIDO',
+  TESTEMUNHA: 'TESTEMUNHA',
+  JUIZ: 'JUIZ',
+  LITISCONSORTE_ATIVO: 'LITISCONSORTE_ATIVO',
+  LITISCONSORTE_PASSIVO: 'LITISCONSORTE_PASSIVO',
+  TERCEIRO_INTERESSADO: 'TERCEIRO_INTERESSADO',
+  MINISTERIO_PUBLICO: 'MINISTERIO_PUBLICO',
+  OUTROS: 'OUTROS',
+} as const;
+export type PapelNoProcesso =
+  (typeof PAPEIS_NO_PROCESSO)[keyof typeof PAPEIS_NO_PROCESSO];

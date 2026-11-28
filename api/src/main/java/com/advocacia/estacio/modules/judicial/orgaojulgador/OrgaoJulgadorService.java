@@ -2,6 +2,7 @@ package com.advocacia.estacio.modules.judicial.orgaojulgador;
 
 import com.advocacia.estacio.infra.exceptions.ConflitoDeDadosException;
 import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
+import com.advocacia.estacio.modules.judicial.areadireito.AreaDireito;
 import com.advocacia.estacio.modules.judicial.tribunal.TribunalService;
 import com.advocacia.estacio.shared.entity.Situacao;
 import com.advocacia.estacio.shared.pagination.Paginacao;
@@ -54,6 +55,16 @@ public class OrgaoJulgadorService {
     @Transactional(readOnly = true)
     public OrgaoJulgadorDTO.Response buscarPorId(Long id) {
         return new OrgaoJulgadorDTO.Response(buscarEntidade(id));
+    }
+
+    @Transactional(readOnly = true)
+    public OrgaoJulgador obterAtivoParaVinculo(Long id) {
+        var orgao = buscarEntidade(id);
+        if (!orgao.isAtivo()) {
+            throw new RegraDeNegocioException(
+                    "Órgão julgador inativo não pode ser usado em novos cadastros");
+        }
+        return orgao;
     }
 
     @Transactional

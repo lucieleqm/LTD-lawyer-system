@@ -1,25 +1,37 @@
-import { AtualizarProcessoRequest, CriarProcessoRequest } from '../schema';
+import { api } from '@/lib/api/axios';
+import { StatusProcessoJudicial } from '../enums';
+import { CriarProcessoRequest } from '../schema';
 import {
-  ListarProcessosParams,
   ProcessoJudicial,
+  ProcessoJudicialFiltro,
   ProcessoListItem,
 } from '../types';
 import { criarCrudService } from '@/lib/api/crudService';
+
+const BASE = 'processos-judiciais';
 
 type ProcessoJudicialCrud = {
   item: ProcessoListItem;
   detail: ProcessoJudicial;
   create: CriarProcessoRequest;
-  update: AtualizarProcessoRequest;
-  params: ListarProcessosParams;
+  update: CriarProcessoRequest;
+  params: ProcessoJudicialFiltro;
 };
 
 const baseService = criarCrudService<ProcessoJudicialCrud>({
-  baseUrl: '/processos-judiciais',
+  baseUrl: BASE,
 });
 
 export const processosJudiciaisService = {
   ...baseService,
+
+  alterarStatus: async (
+    id: number,
+    status: StatusProcessoJudicial,
+  ): Promise<ProcessoJudicial> => {
+    const { data } = await api.patch(`${BASE}/${id}/status`, { status });
+    return data;
+  },
 };
 
 // export const processosService = {

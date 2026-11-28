@@ -13,10 +13,8 @@ import { paths } from '@/routes/paths';
 import { Table, Text } from '@mantine/core';
 import { formatarData } from '@/utils/formatters';
 import {
-  areaDireitoLabel,
   papelNoProcessoLabel,
-  processoStatusLabel,
-  tribunalLabel,
+  statusProcessoJudicialLabel,
 } from '../constants';
 import { usePermission } from '@/features/auth/hooks/usePermission';
 import { EditButton } from '@/components/ui/EditButton';
@@ -68,7 +66,7 @@ export default function DetalheProcessoPage() {
       <DetailSection title="Informações Gerais">
         <DetailField
           label="Status"
-          value={processoStatusLabel[processo.status]}
+          value={statusProcessoJudicialLabel[processo.status]}
         />
 
         <DetailField label="Número Pje" value={processo.numeroPje} />
@@ -76,16 +74,6 @@ export default function DetalheProcessoPage() {
         <DetailField
           label="Área do Direito"
           value={processo.areaDireito.nome}
-        />
-
-        <DetailField
-          label="Tribunal"
-          value={processo.orgaoJulgador.tribunal.nome}
-        />
-
-        <DetailField
-          label="Instância"
-          value={processo.orgaoJulgador.instancia}
         />
 
         <DetailField
@@ -102,7 +90,7 @@ export default function DetalheProcessoPage() {
       </DetailSection>
 
       <DetailSection title="Outras Partes Envolvidas">
-        {processo.partesEnvolvidas && processo.partesEnvolvidas.length > 0 ? (
+        {processo.partes && processo.partes.length > 0 ? (
           <Table striped highlightOnHover withTableBorder>
             <Table.Thead>
               <Table.Tr>
@@ -112,7 +100,7 @@ export default function DetalheProcessoPage() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {processo.partesEnvolvidas.map((parte) => (
+              {processo.partes.map((parte) => (
                 <Table.Tr key={parte.id}>
                   <Table.Td>
                     <Text fw={500} size="sm">

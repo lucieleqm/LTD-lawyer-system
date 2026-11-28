@@ -2,13 +2,14 @@ package com.advocacia.estacio.modules.judicial.processojudicial;
 
 import lombok.Getter;
 
+/** Situação do processo no tribunal.*/
 @Getter
 public enum StatusProcessoJudicial {
 	
 	TRAMITANDO("Tramitando"),
 	SUSPENSO("Suspenso"),
 	ARQUIVADO("Arquivado"),
-	TODOS("Todos");
+	EXTINTO("Extinto");
 
 	private final String descricao;
 

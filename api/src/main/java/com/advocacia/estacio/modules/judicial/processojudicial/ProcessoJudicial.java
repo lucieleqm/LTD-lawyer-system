@@ -1,46 +1,38 @@
 package com.advocacia.estacio.modules.judicial.processojudicial;
 
+import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
 import com.advocacia.estacio.modules.atendimento.processoadministrativo.ProcessoAdministrativo;
 import com.advocacia.estacio.modules.judicial.areadireito.AreaDireito;
 import com.advocacia.estacio.modules.judicial.orgaojulgador.OrgaoJulgador;
-import com.advocacia.estacio.modules.membros.advogado.Advogado;
-import com.advocacia.estacio.modules.atendimento.assistido.Assistido;
-import com.advocacia.estacio.modules.membros.estagiario.Estagiario;
 import com.advocacia.estacio.shared.entity.EntidadeBase;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import java.io.Serializable;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "tbl_processo_judicial")
+@Table(name = "tbl_processo_judicial", indexes = {
+        @Index(name = "idx_proc_jud_proc_adm", columnList = "processo_administrativo_id"),
+        @Index(name = "idx_proc_jud_orgao", columnList = "orgao_julgador_id"),
+        @Index(name = "idx_proc_jud_area", columnList = "area_direito_id"),
+        @Index(name = "idx_proc_jud_status", columnList = "status")
+})
 @Getter
 public class ProcessoJudicial extends EntidadeBase {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(name = "numero_processo", unique = true, nullable = false, length = 50)
-    private String numeroProcesso;
-
-    @Column(name = "numero_pje", unique = true, length = 50)
-    private String numeroPje;
+    @Column(name = "numero_pje", nullable = false, unique = true, length = 25)
+    private String numeroPje;  // 0000000-00.0000.0.00.0000
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "processo_administrativo_id", nullable = false, updatable = false)
     private ProcessoAdministrativo processoAdministrativo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "area_direito_id", nullable = false)
     private AreaDireito areaDireito;
 
@@ -51,16 +43,53 @@ public class ProcessoJudicial extends EntidadeBase {
     @Column(name = "data_distribuicao")
     private LocalDate dataDistribuicao;
 
+    @Column(length = 255)
     private String assunto;
-
-    @OneToMany(mappedBy = "processoJudicial", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ParteEnvolvida> partesEnvolvidas = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatusProcessoJudicial status = StatusProcessoJudicial.TRAMITANDO;
 
+    @OneToMany(mappedBy = "processoJudicial", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ParteEnvolvida> partesEnvolvidas = new ArrayList<>();
+
     protected ProcessoJudicial() {
+    }
+
+    @Builder
+    public ProcessoJudicial(String numeroPje, ProcessoAdministrativo processoAdministrativo,
+                            AreaDireito areaDireito, OrgaoJulgador orgaoJulgador,
+                            LocalDate dataDistribuicao, String assunto) {
+        this.numeroPje = numeroPje;
+        this.processoAdministrativo = processoAdministrativo;
+        this.areaDireito = areaDireito;
+        this.orgaoJulgador = orgaoJulgador;
+        this.dataDistribuicao = dataDistribuicao;
+        this.assunto = assunto;
+    }
+
+    /** Dados processuais. Troca de órgão é comum (redistribuição); o número só se corrige. */
+    public void atualizarDadosProcessuais(String numeroPje, AreaDireito areaDireito,
+                                          OrgaoJulgador orgaoJulgador, LocalDate dataDistribuicao,
+                                          String assunto) {
+        this.numeroPje = numeroPje;
+        this.areaDireito = areaDireito;
+        this.orgaoJulgador = orgaoJulgador;
+        this.dataDistribuicao = dataDistribuicao;
+        this.assunto = assunto;
+    }
+
+    /** A situação vem do tribunal: alguém registra o que aconteceu, sem fluxo de transições. */
+    public void alterarStatus(StatusProcessoJudicial novo) {
+        if (novo == this.status) {
+            throw new RegraDeNegocioException("O processo já está com esta situação");
+        }
+        this.status = novo;
+    }
+
+    public void adicionarParte(ParteEnvolvida parte) {
+        parte.vincular(this);
+        this.partesEnvolvidas.add(parte);
     }
 
     public void adicionarParteEnvolvida(ParteEnvolvida parte) {
@@ -68,66 +97,20 @@ public class ProcessoJudicial extends EntidadeBase {
         parte.setProcessoJudicial(this);
     }
 
-    public void atualizarPartesEnvolvidas(List<ParteEnvolvida> novasPartes) {
+    /** Substitui todas as partes (orphanRemoval apaga as que saíram). */
+    public void substituirPartes(List<ParteEnvolvida> novas) {
         this.partesEnvolvidas.clear();
-        if (novasPartes != null) {
-            novasPartes.forEach(this::adicionarParteEnvolvida);
+        if (novas != null) {
+            novas.forEach(this::adicionarParte);
         }
     }
 
-    /**
-     * Gera e atribui o número de identificação interno a este processo.
-     * A geração baseia-se na data atual e num número sequencial fornecido.
-     *
-     * O formato gerado segue o padrão: AAAA.DDMM.XXXX (Ex: 2026.0810.0015).
-     *
-     * @param sequencial O número sequencial único gerado pelo banco de dados.
-     * @throws IllegalStateException se o sequencial fornecido for nulo.
-     */
-    public void atribuirNumeroDeProcesso(Long sequencial) {
-        if (sequencial == null) {
-            throw new IllegalStateException("O sequencial não pode ser nulo.");
-        }
-
-        String dataFormatada = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy.ddMM"));
-        this.numeroProcesso = String.format("%s.%04d", dataFormatada, sequencial);
-    }
-
-    public void atualizarDados(String numeroPje, ProcessoAdministrativo processoAdministrativo,
-                               AreaDireito areaDireito, OrgaoJulgador orgaoJulgador, String assunto,
-                               StatusProcessoJudicial status, LocalDate prazoFinal) {
-
-        this.numeroPje = numeroPje;
-        this.areaDireito = areaDireito;
-        this.assunto = assunto;
-        this.status = status;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ProcessoJudicial processoJudicial)) return false;
-        return numeroProcesso != null && Objects.equals(numeroProcesso, processoJudicial.getNumeroProcesso());
+    public List<ParteEnvolvida> getPartesEnvolvidas() {
+        return Collections.unmodifiableList(partesEnvolvidas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(numeroProcesso);
-    }
-
-    @Builder
-
-    public ProcessoJudicial(String numeroPje, ProcessoAdministrativo processoAdministrativo,
-                            AreaDireito areaDireito, OrgaoJulgador orgaoJulgador, LocalDate dataDistribuicao,
-                            String assunto, List<ParteEnvolvida> partesEnvolvidas, StatusProcessoJudicial status) {
-
-        this.numeroPje = numeroPje;
-        this.processoAdministrativo = processoAdministrativo;
-        this.areaDireito = areaDireito;
-        this.orgaoJulgador = orgaoJulgador;
-        this.dataDistribuicao = dataDistribuicao;
-        this.assunto = assunto;
-        this.partesEnvolvidas = partesEnvolvidas;
-        this.status = status;
+        return Objects.hashCode(numeroPje);
     }
 }

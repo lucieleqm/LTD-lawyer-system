@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { LoadingState } from '@/components/ui/LoadingState';
@@ -58,9 +58,6 @@ export default function DetalheProcessoAdministrativoPage() {
   const podeAlocar = usePermission('processosAdmnistrativos:alocar');
 
   const podeEditar = usePermission('processosAdministrativos:editar');
-  const podeEncerrarProcessoAdministrativo = usePermission(
-    'processosAdministrativos:encerrar',
-  );
 
   const {
     data: processo,
@@ -94,21 +91,14 @@ export default function DetalheProcessoAdministrativoPage() {
     aba === 'equipe',
   );
 
-  // function carregar() {
-  //   if (!id) return;
-  //   setIsLoading(true);
-  //   processoAdministrativosService
-  //     .buscarPorId(Number(id))
-  //     .then(setProcesso)
-  //     .finally(() => setIsLoading(false));
-  // }
-
-  // useEffect(carregar, [id]);
-
   if (isLoading && !processo) return <LoadingState />;
   if (!processo) return <EmptyState />;
 
   const encerrado = processo.status === 'ENCERRADO';
+  const listaProcessosJudiciais = processosJudiciais.data?.content ?? [];
+  const totalProcessosJudiciais =
+    processosJudiciais.data?.page.totalElements ?? 0;
+
   // const listaDemandas = demandas.data?.content ?? [];
   // const totalDemandas = demandas.data?.totalElements ?? 0;
 
@@ -172,9 +162,7 @@ export default function DetalheProcessoAdministrativoPage() {
           </Tabs.Tab>
           <Tabs.Tab value="processos-judiciais">
             Processos judiciais
-            {/*{processosJudiciais.data
-              ? ` (${processosJudiciais.data.length})`
-              : ''}*/}
+            {processosJudiciais.data ? ` (${totalProcessosJudiciais})` : ''}
           </Tabs.Tab>
           <Tabs.Tab value="equipe">Equipe</Tabs.Tab>
         </Tabs.List>
@@ -203,14 +191,13 @@ export default function DetalheProcessoAdministrativoPage() {
             </Grid.Col>
             <Grid.Col span={{ base: 12, md: 4 }}>
               <Stack>
-                {/*
                 <ProcessosJudiciaisDoCasoCard
-                  processos={processosJudiciais.data ?? []}
+                  processos={listaProcessosJudiciais}
                   isLoading={processosJudiciais.isLoading}
                   podeCriarDemanda={podeCriarDemanda && !encerrado}
-                  onNovaDemanda={irParaNovaDemanda}
+                  onNovaDemanda={/*irParaNovaDemanda*/ () => console.log('oi')}
                 />
-                */}
+
                 <AuditoriaSection dados={processo} />
               </Stack>
             </Grid.Col>

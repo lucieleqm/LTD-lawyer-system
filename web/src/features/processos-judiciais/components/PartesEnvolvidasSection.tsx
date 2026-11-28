@@ -3,7 +3,7 @@ import { Box, Grid, Stack, Text, Button } from '@mantine/core';
 import { FormSection } from '@/components/ui/form/FormSection';
 import { Input } from '@/components/ui/form/Input';
 import { Select } from '@/components/ui/form/Select';
-import { PAPEL_NO_PROCESSO } from '../constants';
+import { PAPEIS_NO_PROCESSO } from '../enums';
 
 interface PartesEnvolvidasSectionProps {
   opcoesPapeis: Array<{ value: string; label: string }>;
@@ -72,7 +72,7 @@ export function PartesEnvolvidasSection({
                   </Button>
                 </Grid.Col>
 
-                {papelSelecionado === PAPEL_NO_PROCESSO.OUTROS && (
+                {papelSelecionado === PAPEIS_NO_PROCESSO.OUTROS && (
                   <Grid.Col span={12}>
                     <Input
                       name={`partesEnvolvidas.${index}.especificacaoPapel`}

@@ -2,6 +2,7 @@ package com.advocacia.estacio.modules.judicial.processojudicial;
 
 import lombok.Getter;
 
+/** Papel de uma parte no processo.*/
 @Getter
 public enum PapelNoProcesso {
     AUTOR_REQUERENTE("Autor / Requerente"),

@@ -1,7 +1,8 @@
 package com.advocacia.estacio.modules.judicial.processojudicial.movimentacao;
 
 public class MovimentacaoMapper {
-    private MovimentacaoMapper() {}
+    private MovimentacaoMapper() {
+    }
 
     public static MovimentacaoDTO.Response toResponse(Movimentacao m) {
         return new MovimentacaoDTO.Response(
@@ -18,6 +19,23 @@ public class MovimentacaoMapper {
                 m.getCriadoPor(),
                 m.getAtualizadoPor()
         );
+    }
+
+    public static MovimentacaoDTO.ListResponse toListResponse(Movimentacao m) {
+        return new MovimentacaoDTO.ListResponse(
+                m.getId(),
+                m.getProcessoJudicial().getNumeroPje(),
+                m.getDataMovimentacao(),
+                m.getDescricao(),
+                m.getOrigem(),
+                m.getPrazoFinal(),
+                m.isExigeProvidencia()
+        );
+    }
+
+    public static MovimentacaoDTO.Summary toSummary(Movimentacao m) {
+        return new MovimentacaoDTO.Summary(
+                m.getId(), m.getDataMovimentacao(), m.getDescricao(), m.getOrigem());
     }
 
 

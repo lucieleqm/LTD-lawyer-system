@@ -13,8 +13,8 @@ public interface MovimentacaoDTO {
 
     /**
      * Registro e correção de uma movimentação do tribunal. O processo vem da rota
-     * ({@code /processos-judiciais/{id}/movimentacoes}); a origem (tribunal) e a forma de
-     * registro (manual) são definidas pelo service, não pelo cliente.
+     * ({@code /processos-judiciais/{id}/movimentacoes}); a origem (tribunal) é definida
+     * pelo service, não pelo cliente.
      *
      * <p>Regras entre campos (prazo não anterior à data, ato do núcleo sem prazo) ficam na
      * entidade; data no futuro e permissões, no service.</p>
@@ -47,9 +47,7 @@ public interface MovimentacaoDTO {
             @Schema(description = "Data da movimentação até") LocalDate dataAte,
             @Schema(description = "Prazo final a partir de") LocalDate prazoDe,
             @Schema(description = "Prazo final até") LocalDate prazoAte,
-            Boolean exigeProvidencia,
-            @Schema(description = "true: somente com prazo ou providência ainda não conferidos")
-            Boolean pendenteDeConferencia
+            Boolean exigeProvidencia
     ) {}
 
     @Schema(name = "MovimentacaoResponse")
@@ -77,8 +75,7 @@ public interface MovimentacaoDTO {
             String descricao,
             OrigemMovimentacao origem,
             LocalDate prazoFinal,
-            boolean exigeProvidencia,
-            boolean pendenteDeConferencia
+            boolean exigeProvidencia
     ) {}
 
     /** Resumo para aninhar em outros DTOs (ex.: a movimentação que originou uma demanda). */

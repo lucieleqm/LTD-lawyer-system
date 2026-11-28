@@ -12,14 +12,12 @@ import java.util.Optional;
 public interface MovimentacaoRepository
         extends JpaRepository<Movimentacao, Long>, JpaSpecificationExecutor<Movimentacao> {
 
-    // Listagem: o ListResponse mostra o número do processo judicial
     @Override
     @EntityGraph(attributePaths = {"processoJudicial"})
     Page<Movimentacao> findAll(Specification<Movimentacao> spec, Pageable pageable);
 
-    // Detalhe: também mostra quem conferiu
     @Override
-    @EntityGraph(attributePaths = {"processoJudicial", "conferidaPor.pessoa"})
+    @EntityGraph(attributePaths = {"processoJudicial"})
     Optional<Movimentacao> findById(Long id);
 
     /** Útil para barrar a exclusão física de um processo judicial que já tem histórico. */

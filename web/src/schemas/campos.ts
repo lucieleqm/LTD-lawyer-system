@@ -40,3 +40,14 @@ export const oab = z
   .trim()
   .toUpperCase()
   .regex(/^\d{1,6}\/?[A-Z]{2}$/, 'Informe a OAB, ex.: 12345/MA');
+
+export const dataObrigatoria = z.date({ error: MSG.dataInvalida });
+
+export const dataPassada = z
+  .date({ error: MSG.dataInvalida })
+  .max(new Date(), MSG.dataFutura);
+
+// Campo entrega string ISO "2026-11-03"
+export const dataIso = z
+  .string({ error: MSG.obrigatorio })
+  .regex(/^\d{4}-\d{2}-\d{2}$/, MSG.dataInvalida);

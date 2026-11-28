@@ -1,8 +1,12 @@
 package com.advocacia.estacio.modules.judicial.processojudicial;
 
 import com.advocacia.estacio.infra.exceptions.ConflitoDeDadosException;
+import com.advocacia.estacio.infra.exceptions.RegraDeNegocioException;
 import com.advocacia.estacio.infra.security.AuthorizationUtils;
 import com.advocacia.estacio.infra.security.SecurityUtils;
+import com.advocacia.estacio.modules.atendimento.processoadministrativo.ProcessoAdministrativo;
+import com.advocacia.estacio.modules.atendimento.processoadministrativo.ProcessoAdministrativoService;
+import com.advocacia.estacio.modules.judicial.areadireito.AreaDireito;
 import com.advocacia.estacio.modules.judicial.areadireito.AreaDireitoService;
 import com.advocacia.estacio.modules.judicial.orgaojulgador.OrgaoJulgador;
 import com.advocacia.estacio.modules.judicial.orgaojulgador.OrgaoJulgadorService;
@@ -20,102 +24,142 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ProcessoJudicialService {
 
-	private final ProcessoJudicialRepository repository;
-	private final AssistidoService assistidoService;
-	private final AdvogadoService advogadoService;
-	private final EstagiarioService estagiarioService;
-	private final AreaDireitoService areaDireitoService;
-	private final OrgaoJulgadorService orgaoJulgadorService;
-	private final SecurityUtils securityUtils;
-	private final AuthorizationUtils authz;
+    private final ProcessoJudicialRepository repository;
+    private final ProcessoAdministrativoService processoAdministrativoService;
+    private final AreaDireitoService areaDireitoService;
+    private final OrgaoJulgadorService orgaoJulgadorService;
+    private final SecurityUtils securityUtils;
+    private final AuthorizationUtils authz;
 
-	@Transactional
-	public ProcessoJudicialDTO.Response cadastrar(ProcessoJudicialDTO.CreateRequest req) {
-		validarNumeroPjeUnico(req.numeroPje());
+    /**
+     * Processo que já existia quando o assistido chegou ao núcleo.
+     */
+    @Transactional
+    public ProcessoJudicialDTO.Response cadastrar(ProcessoJudicialDTO.CreateRequest req) {
+        ProcessoAdministrativo caso =
+                processoAdministrativoService.obterAbertoParaVinculo(req.processoAdministrativoId());
 
-		var areaDireito = areaDireitoService.obterAtivaParaVinculo(req.areaDireitoId());
-		var orgaoJulgador = orgaoJulgadorService.obterAtivaParaVinculo(req.orgaoJulgadorId());
+        ProcessoJudicial processo = criar(caso, req.numeroPje(), req.areaDireitoId(),
+                req.orgaoJulgadorId(), req.dataDistribuicao(), req.assunto());
+        processo.substituirPartes(ProcessoJudicialMapper.toPartes(req.partes()));
 
-		ProcessoJudicial processoJudicial = req.toEntity(areaDireito, orgaoJulgador);
-		processoJudicial.atribuirNumeroDeProcesso(repository.obterProximoSequencial());
-		return new ProcessoJudicialDTO.Response(repository.save(processoJudicial));
-	}
+        return ProcessoJudicialMapper.toResponse(processo);
+    }
 
-	@Transactional(readOnly = true)
-	public Page<ProcessoJudicialDTO.ListResponse> listar(ProcessoJudicialDTO.SearchFilter filtro, Pageable pageable) {
-		boolean isAdmin = authz.isAdmin();
-		Specification<ProcessoJudicial> spec = ProcessoJudicialSpecs.comFiltros(filtro);
+    /**
+     * Usado pelo {@code DemandaService} ao protocolar uma petição inicial. Recebe tipos simples
+     * para o judicial não conhecer {@code Demanda}.
+     */
+    @Transactional
+    public ProcessoJudicial criarAPartirDeDemanda(ProcessoAdministrativo caso, String numeroPje,
+                                                  Long areaDireitoId, Long orgaoJulgadorId,
+                                                  LocalDate dataDistribuicao) {
+        return criar(caso, numeroPje, areaDireitoId, orgaoJulgadorId, dataDistribuicao, null);
+    }
 
-		if(!isAdmin) {
-			Long pessoaId = securityUtils.getIdPessoaLogada();
-			spec = spec.and(ProcessoJudicialSpecs.envolvePessoa(pessoaId));
-		}
+    // ------------------------------------------------------------------
+    // Consulta
+    // ------------------------------------------------------------------
 
-		return repository.findAll(spec, pageable).map(ProcessoJudicialDTO.ListResponse::new);
-	}
+    @Transactional(readOnly = true)
+    public Page<ProcessoJudicialDTO.ListResponse> listar(ProcessoJudicialDTO.Filtro filtro, Pageable pageable) {
+        return repository.findAll(ProcessoJudicialSpecs.de(filtro), pageable)
+                .map(ProcessoJudicialMapper::toListResponse);
+    }
 
-	@Transactional(readOnly = true)
-	public ProcessoJudicialDTO.Response buscarDetalhesPorId(Long id) {
-		var processo = repository.buscarDetalhesPorId(id)
-				.orElseThrow(() -> new EntityNotFoundException("Processo não encontrado"));
-		return new ProcessoJudicialDTO.Response(processo);
-	}
+    @Transactional(readOnly = true)
+    public ProcessoJudicialDTO.Response buscarPorId(Long id) {
+        return ProcessoJudicialMapper.toResponse(buscarEntidade(id));
+    }
 
-	// Pendente de avaliação
-//	@Transactional
-//	public ProcessoJudicialDTO.Response atualizar(Long id, ProcessoJudicialDTO.UpdateRequest req) {
-//		ProcessoJudicial processoJudicial = repository.findById(id)
-//				.orElseThrow(() -> new EntityNotFoundException("Processo não encontrado"));
-//
-//		if (req.numeroProcessoPje() != null && !req.numeroProcessoPje().isBlank()
-//				&& !req.numeroProcessoPje().equals(processoJudicial.getNumeroPje())) {
-//			validarNumeroPjeUnico(req.numeroProcessoPje());
-//		}
-//
-//		Assistido assistido = assistidoService.obterReferencia(req.assistidoId());
-//		Advogado advogado = advogadoService.obterReferencia(req.advogadoId());
-//		Estagiario estagiario = estagiarioService.obterReferecia(req.estagiarioId());
-//
-//		processoJudicial.atualizarDados(
-//
-//				req.numeroProcessoPje(),
-//				req.areaDireito(),
-//				req.assunto(),
-//				req.status(),
-//				req.prazoFinal()
-//		);
-//
-//		if (req.partesEnvolvidas() != null) {
-//			List<ParteEnvolvida> novasPartes = req.partesEnvolvidas().stream()
-//					.map(ProcessoJudicialDTO.ParteEnvolvidaRequest::toEntity)
-//					.toList();
-//
-//			processoJudicial.atualizarPartesEnvolvidas(novasPartes);
-//		}
-//
-//		return new ProcessoJudicialDTO.Response(processoJudicial);
-//	}
+    /** Para quem precisa da entidade (ex.: registrar movimentação). */
+    @Transactional(readOnly = true)
+    public ProcessoJudicial obterEntidade(Long id) {
+        return buscarEntidade(id);
+    }
 
-	public ProcessoJudicial obterEntidade(Long id) {
-		return repository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Processo Judicial não encontrado"));
-	}
+    /** Vincular uma demanda: o processo precisa pertencer ao mesmo caso (processo administrativo) da demanda. */
+    @Transactional(readOnly = true)
+    public ProcessoJudicial obterParaVinculo(Long id, Long processoAdministrativoId) {
+        ProcessoJudicial processo = buscarEntidade(id);
+        if (!processo.getProcessoAdministrativo().getId().equals(processoAdministrativoId)) {
+            throw new RegraDeNegocioException("O processo judicial pertence a outro caso");
+        }
+        return processo;
+    }
 
-	// ----------- MÉTODOS PRIVADOS AUXILIARES ----------------
+    // ------------------------------------------------------------------
+    // Alterações
+    // ------------------------------------------------------------------
 
-	private void validarNumeroPjeUnico(String numeroPje) {
-	if (numeroPje == null || numeroPje.isBlank()) {
-		return;
-	}
+    @Transactional
+    public ProcessoJudicialDTO.Response atualizar(Long id, ProcessoJudicialDTO.UpdateRequest req) {
+        ProcessoJudicial processo = buscarEntidade(id);
 
-	if (repository.existsByNumeroPje(numeroPje)) {
-		throw new ConflitoDeDadosException("Já existe um processo cadastrado com este número de PJe.");
-	}
-}
+        String numeroPje = req.numeroPje().strip();
+        if (repository.existsByNumeroPjeAndIdNot(numeroPje, id)) {
+            throw new ConflitoDeDadosException("Já existe um processo judicial com este número do PJe");
+        }
+
+        // só valida "ativo" se mudou, para não bloquear a edição de processos antigos
+        AreaDireito area = processo.getAreaDireito();
+        if (!area.getId().equals(req.areaDireitoId())) {
+            area = areaDireitoService.obterAtivaParaVinculo(req.areaDireitoId());
+        }
+        OrgaoJulgador orgao = processo.getOrgaoJulgador();
+        if (!orgao.getId().equals(req.orgaoJulgadorId())) {
+            orgao = orgaoJulgadorService.obterAtivoParaVinculo(req.orgaoJulgadorId());
+        }
+
+        processo.atualizarDadosProcessuais(numeroPje, area, orgao, req.dataDistribuicao(),
+                textoOuNulo(req.assunto()));
+        if (req.partes() != null) {
+            processo.substituirPartes(ProcessoJudicialMapper.toPartes(req.partes()));
+        }
+        return ProcessoJudicialMapper.toResponse(processo);
+    }
+
+    @Transactional
+    public ProcessoJudicialDTO.Response alterarStatus(Long id, ProcessoJudicialDTO.StatusRequest req) {
+        ProcessoJudicial processo = buscarEntidade(id);
+        processo.alterarStatus(req.status());
+        return ProcessoJudicialMapper.toResponse(processo);
+    }
+
+    // ----------- MÉTODOS PRIVADOS AUXILIARES ----------------
+
+    private ProcessoJudicial criar(ProcessoAdministrativo caso, String numeroPje, Long areaDireitoId,
+                                   Long orgaoJulgadorId, LocalDate dataDistribuicao, String assunto) {
+        String numero = numeroPje.strip();
+        if (repository.existsByNumeroPje(numero)) {
+            throw new ConflitoDeDadosException("Já existe um processo judicial com este número do PJe");
+        }
+        AreaDireito area = areaDireitoService.obterAtivaParaVinculo(areaDireitoId);
+        OrgaoJulgador orgao = orgaoJulgadorService.obterAtivoParaVinculo(orgaoJulgadorId);
+
+        return repository.save(ProcessoJudicial.builder()
+                .numeroPje(numero)
+                .processoAdministrativo(caso)
+                .areaDireito(area)
+                .orgaoJulgador(orgao)
+                .dataDistribuicao(dataDistribuicao)
+                .assunto(textoOuNulo(assunto))
+                .build());
+    }
+
+    private ProcessoJudicial buscarEntidade(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Processo judicial não encontrado"));
+    }
+
+    private String textoOuNulo(String texto) {
+        return (texto == null || texto.isBlank()) ? null : texto.strip();
+    }
 }

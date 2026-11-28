@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Parte de um processo judicial (autor, réu etc.). Só existe dentro do processo: é criada,
+ * substituída e removida por ele (cascade + orphanRemoval), por isso tem o próprio id e não
+ * estende {@code EntidadeBase}, e o vínculo é definido só pelo {@link ProcessoJudicial}.
+ */
 @Entity
 @Table(name = "tbl_parte_envolvida")
 @Getter
@@ -16,14 +21,14 @@ public class ParteEnvolvida {
 
     @Setter
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "processo_id", nullable = false)
+    @JoinColumn(name = "processo_judicial_id", nullable = false)
     private ProcessoJudicial processoJudicial;
 
-    @Column(name = "nome", nullable = false)
+    @Column(nullable = false, length = 255)
     private String nome;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "papel", nullable = false, length = 50)
+    @Column(nullable = false, length = 50)
     private PapelNoProcesso papel;
 
     // preenchido caso papel seja 'OUTROS'
@@ -34,12 +39,14 @@ public class ParteEnvolvida {
     }
 
     @Builder
-    public ParteEnvolvida(ProcessoJudicial processoJudicial, String nome, PapelNoProcesso papel, String especificacaoPapel) {
-        this.processoJudicial = processoJudicial;
+    public ParteEnvolvida(String nome, PapelNoProcesso papel, String especificacaoPapel) {
         this.nome = nome;
         this.papel = papel;
         this.especificacaoPapel = especificacaoPapel;
     }
 
-    // TODO: hashCode() e equals()
+    // visível só no pacote: quem vincula é o ProcessoJudicial
+    void vincular(ProcessoJudicial processoJudicial) {
+        this.processoJudicial = processoJudicial;
+    }
 }
