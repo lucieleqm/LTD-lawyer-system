@@ -5,6 +5,7 @@ import { clearToken, getToken, setToken } from '@/lib/storage/tokenStorage';
 import { authService } from '../services/authService';
 import { LoginRequest } from '../schema';
 import { usuariosService } from '@/features/usuarios/services/usuariosService';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface AuthContextData {
   user: Usuario | null;
@@ -19,6 +20,8 @@ export const AuthContext = createContext<AuthContextData | undefined>(
 );
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient();
+
   const [user, setUser] = useState<Usuario | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -47,13 +50,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { token, tipo, expiraEm } = await authService.login(dados);
     setToken(token, tipo, expiraEm);
 
-    const usuario = await usuariosService.me();
-    setUser(usuario);
+    try {
+      queryClient.clear();
+      const usuario = await usuariosService.me();
+      setUser(usuario);
+    } catch (error) {
+      clearToken();
+      setUser(null);
+      throw error;
+    }
   }
 
   function logout() {
-    clearToken();
     // await authService.logout();
+    clearToken();
+    queryClient.clear();
     setUser(null);
   }
 

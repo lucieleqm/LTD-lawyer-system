@@ -1,13 +1,17 @@
 import { notifications } from '@mantine/notifications';
 import { clearToken } from '../storage/tokenStorage';
 import { api } from './axios';
+import { queryClient } from '../queryClient';
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
       clearToken();
-      window.location.href = '/login';
+      queryClient.clear();
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
 
     if (error.response?.status === 403) {

@@ -1,7 +1,13 @@
+//TODO: trocar Option e FetchOptions para um arquivo separado.
 export interface Option {
   value: string;
   label: string;
 }
+
+export type FetchOptions = (
+  termo: string,
+  page: number,
+) => Promise<SliceResponse<Option>>;
 
 export interface SliceResponse<T> {
   content: T[];
@@ -9,8 +15,3 @@ export interface SliceResponse<T> {
   size: number;
   hasNext: boolean;
 }
-
-export type FetchOptions = (
-  termo: string,
-  page: number,
-) => Promise<SliceResponse<Option>>;
