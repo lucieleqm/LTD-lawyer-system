@@ -1,5 +1,5 @@
 import { ROLE, Role } from '@/constants/roles';
-import { processosAdministrativosPermissions } from '@/features/processos-admistrativos/permissions';
+import { processosAdministrativosPermissions } from '@/features/processos-administrativos/permissions';
 import { processosJudiciaisPermissions } from '@/features/processos-judiciais/permissions';
 
 /**

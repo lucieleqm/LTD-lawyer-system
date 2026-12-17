@@ -10,7 +10,7 @@ interface ListLayoutProps extends PageHeaderProps {
   actions?: React.ReactNode;
   filters?: React.ReactNode;
   searchProps?: {
-    value: string;
+    value?: string;
     onChange: (value: string) => void;
     placeholder?: string;
     tooltip?: string;

@@ -5,6 +5,7 @@ import {
   ProcessoAdministrativo,
   ProcessoAdministrativoListResponse,
   ProcessoAdministrativoParams,
+  ProcessoAdministrativoSummary,
 } from '../types';
 import {
   AtualizarProcessoAdministrativoRequest,
@@ -12,9 +13,10 @@ import {
 } from '../schemas/processoAdministativoschema';
 import { api } from '@/lib/api/axios';
 import { MotivoEncerramento } from '../constants';
+import { Option, SliceResponse } from '@/types/sliceResponse';
 
 type ProcessoAdministrativoCrud = {
-  item: ProcessoAdministrativoListResponse;
+  listItem: ProcessoAdministrativoListResponse;
   detail: ProcessoAdministrativo;
   create: CriarProcessoAdministrativoRequest;
   update: AtualizarProcessoAdministrativoRequest;
@@ -53,5 +55,21 @@ export const processoAdministrativosService = {
     request: { motivo: MotivoEncerramento; observacao?: string },
   ): Promise<void> => {
     await api.patch(`processos-administrativos/${id}/encerrar`, request);
+  },
+
+  listarOpcoes: async (termo?: string): Promise<SliceResponse<Option>> => {
+    const { data } = await api.get<
+      SliceResponse<ProcessoAdministrativoSummary>
+    >('processosAdministrativos/opcoes', {
+      params: { busca: termo || undefined },
+    });
+
+    return {
+      ...data,
+      content: data.content.map((processo) => ({
+        value: String(processo.id),
+        label: `${processo.numero} · ${processo.assistidoNome}`,
+      })),
+    };
   },
 };

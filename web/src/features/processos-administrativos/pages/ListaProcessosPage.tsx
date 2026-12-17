@@ -14,13 +14,10 @@ import { ListLayout } from '@/components/ui/list/ListLayout';
 import { EnumFilterSelect } from '@/components/ui/list/EnumFilterSelect';
 import { DataTable } from '@/components/ui/dataTable/DataTable';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-
-// interface FiltroProcessos {
-//   termo: string;
-//   status?: ProcessoStatus;
-//   areaDireito?: AreaDireito;
-//   tribunal?: Tribunal;
-// }
+import {
+  STATUS_PROCESSO_ADMINISTRATIVO,
+  statusProcessoAdministrativoLabel,
+} from '../constants';
 
 export default function ListaProcessosAdministrativosPage() {
   const navigate = useNavigate();
@@ -44,7 +41,7 @@ export default function ListaProcessosAdministrativosPage() {
     ProcessoAdministrativoParams
   >({
     fetchFn: processoAdministrativosService.listar,
-    // filtroInicial: { termo: '' },
+    filtroInicial: { search: '' },
   });
 
   const columns = useMemo(
@@ -71,37 +68,37 @@ export default function ListaProcessosAdministrativosPage() {
       onCreate={() => navigate(paths.processosAdministrativos.novo)}
       createButtonText="Novo Processo"
       searchProps={{
-        value: filtro.termo,
-        onChange: (termo) => setFiltro({ ...filtro, termo }),
+        value: filtro.search,
+        onChange: (search) => setFiltro({ ...filtro, search }),
         placeholder: 'Buscar Processos...',
         tooltip:
           'Busque por número do processo, PJe, nome do assistido, advogado ou estagiário',
       }}
-      //   filters={
-      //     <>
-      //       <EnumFilterSelect
-      //         placeholder="Filtrar por Status"
-      //         values={Object.values(PROCESSO_STATUS)}
-      //         labels={processoStatusLabel}
-      //         value={filtro.status}
-      //         onChange={(v) => setFiltro({ ...filtro, status: v })}
-      //       />
-      //       <EnumFilterSelect
-      //         placeholder="Filtrar por Área do Direito"
-      //         values={Object.values(AREA_DIREITO)}
-      //         labels={areaDireitoLabel}
-      //         value={filtro.areaDireito}
-      //         onChange={(v) => setFiltro({ ...filtro, areaDireito: v })}
-      //       />
-      //       <EnumFilterSelect
-      //         placeholder="Filtrar por Tribunal"
-      //         values={Object.values(TRIBUNAL)}
-      //         labels={tribunalLabel}
-      //         value={filtro.tribunal}
-      //         onChange={(v) => setFiltro({ ...filtro, tribunal: v })}
-      //       />
-      //     </>
-      //   }
+      filters={
+        <>
+          <EnumFilterSelect
+            placeholder="Filtrar por Status"
+            values={Object.values(STATUS_PROCESSO_ADMINISTRATIVO)}
+            labels={statusProcessoAdministrativoLabel}
+            value={filtro.status}
+            onChange={(v) => setFiltro({ ...filtro, status: v })}
+          />
+          {/* <EnumFilterSelect
+              placeholder="Filtrar por Área do Direito"
+              values={Object.values(AREA_DIREITO)}
+              labels={areaDireitoLabel}
+              value={filtro.areaDireito}
+              onChange={(v) => setFiltro({ ...filtro, areaDireito: v })}
+            />
+            <EnumFilterSelect
+              placeholder="Filtrar por Tribunal"
+              values={Object.values(TRIBUNAL)}
+              labels={tribunalLabel}
+              value={filtro.tribunal}
+              onChange={(v) => setFiltro({ ...filtro, tribunal: v })}
+            /> */}
+        </>
+      }
     >
       <DataTable
         data={dados}

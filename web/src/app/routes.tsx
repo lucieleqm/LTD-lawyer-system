@@ -23,7 +23,7 @@ import { professoresRoutes } from '@/features/professores/routes';
 import { tribunaisRoutes } from '@/features/tribunais/routes';
 import { areasDireitoRoutes } from '@/features/areas-direito/routes';
 import { orgaosJulgadoresRoutes } from '@/features/orgaos-julgadores/routes';
-import { processosAdministrativosRoutes } from '@/features/processos-admistrativos/routes';
+import { processosAdministrativosRoutes } from '@/features/processos-administrativos/routes';
 
 export const router = createBrowserRouter([
   {

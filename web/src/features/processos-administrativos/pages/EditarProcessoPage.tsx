@@ -37,7 +37,7 @@ export default function EditarProcessoAdministrativoPage() {
   }, [id]);
 
   async function handleSalvar(dados: AtualizarProcessoAdministrativoRequest) {
-    await processoAdministrativosService.atualizar(Number(id), dados);
+    await processoAdministrativosService.editar(Number(id), dados);
     notifications.show({
       message: 'Processo atualizado com sucesso',
       color: 'teal',

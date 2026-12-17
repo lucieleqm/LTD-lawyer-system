@@ -3,24 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { LoadingState } from '@/components/ui/LoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
-import {
-  DetailField,
-  DetailHeader,
-  DetailSection,
-  DetailShell,
-} from '@/components/ui/detail';
+import { DetailHeader, DetailShell } from '@/components/ui/detail';
 import { paths } from '@/routes/paths';
-import {
-  Anchor,
-  Box,
-  Button,
-  Grid,
-  Spoiler,
-  Stack,
-  Table,
-  Tabs,
-  Text,
-} from '@mantine/core';
+import { Anchor, Grid, Stack, Tabs } from '@mantine/core';
 import { formatarData } from '@/utils/formatters';
 
 import { usePermission } from '@/features/auth/hooks/usePermission';
@@ -42,6 +27,7 @@ import { AlocarResponsavelDrawer } from '../components/AlocarResponsavelDrawer';
 import { HistoricoEquipeTable } from '../components/HistoricoEquipeTable';
 import { AcoesDoCaso } from '../components/AcoesDoCaso';
 import { ProcessosJudiciaisDoCasoCard } from '../components/ProcessosJudiciaisDoCasoCard';
+import { DemandasDoCasoCard } from '../components/DemandasDoCasoCard';
 
 const ABAS = ['resumo', 'demandas', 'processos-judiciais', 'equipe'] as const;
 
@@ -68,14 +54,13 @@ export default function DetalheProcessoAdministrativoPage() {
     [processoId],
   );
 
-  // const demandas = useAsyncData(
-  //   () =>
-  //     demandasService.listar({
-  //       processoAdministrativoId: processoId,
-  //       size: 50,
-  //     }),
-  //   [processoId],
-  // );
+  const demandas = useAsyncData(
+    () =>
+      demandasService.listar({
+        processoAdministrativoId: processoId,
+      }),
+    [processoId],
+  );
 
   const processosJudiciais = useAsyncData(
     () =>
@@ -99,22 +84,22 @@ export default function DetalheProcessoAdministrativoPage() {
   const totalProcessosJudiciais =
     processosJudiciais.data?.page.totalElements ?? 0;
 
-  // const listaDemandas = demandas.data?.content ?? [];
-  // const totalDemandas = demandas.data?.totalElements ?? 0;
+  const listaDemandas = demandas.data?.content ?? [];
+  const totalDemandas = demandas.data?.page.totalElements ?? 0;
 
-  // function irParaNovaDemanda(processoJudicialId?: number) {
-  //   navigate(
-  //     paths.demandas.novoDoCaso({
-  //       processoAdministrativoId: processoId,
-  //       processoJudicialId,
-  //     }),
-  //   );
-  // }
+  function irParaNovaDemanda(processoJudicialId?: number) {
+    navigate(
+      paths.demandas.novoDoCaso({
+        processoAdministrativoId: processoId,
+        processoJudicialId,
+      }),
+    );
+  }
 
   function aoAlterarEquipe() {
     recarregar(); // cartão da equipe e botão "Iniciar andamento"
     alocacoes.recarregar();
-    // demandas.recarregar(); // a troca pode ter levado demandas em aberto para o novo responsável
+    demandas.recarregar(); // a troca pode ter levado demandas em aberto para o novo responsável
   }
 
   return (
@@ -158,7 +143,7 @@ export default function DetalheProcessoAdministrativoPage() {
         <Tabs.List>
           <Tabs.Tab value="resumo">Resumo</Tabs.Tab>
           <Tabs.Tab value="demandas">
-            Demandas{/*{demandas.data ? ` (${totalDemandas})` : ''}*/}
+            Demandas{demandas.data ? ` (${totalDemandas})` : ''}
           </Tabs.Tab>
           <Tabs.Tab value="processos-judiciais">
             Processos judiciais
@@ -178,7 +163,7 @@ export default function DetalheProcessoAdministrativoPage() {
                   onAlocar={setPapelEmEdicao}
                   onVerHistorico={() => mudarAba('equipe')}
                 />
-                {/* <DemandasDoCasoCard
+                <DemandasDoCasoCard
                   demandas={listaDemandas}
                   total={totalDemandas}
                   isLoading={demandas.isLoading}
@@ -186,7 +171,7 @@ export default function DetalheProcessoAdministrativoPage() {
                   podeCriar={podeCriarDemanda && !encerrado}
                   onNovaDemanda={() => irParaNovaDemanda()}
                   onVerTodas={() => mudarAba('demandas')}
-                /> */}
+                />
               </Stack>
             </Grid.Col>
             <Grid.Col span={{ base: 12, md: 4 }}>
@@ -195,7 +180,7 @@ export default function DetalheProcessoAdministrativoPage() {
                   processos={listaProcessosJudiciais}
                   isLoading={processosJudiciais.isLoading}
                   podeCriarDemanda={podeCriarDemanda && !encerrado}
-                  onNovaDemanda={/*irParaNovaDemanda*/ () => console.log('oi')}
+                  onNovaDemanda={irParaNovaDemanda}
                 />
 
                 <AuditoriaSection dados={processo} />

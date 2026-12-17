@@ -1,87 +1,67 @@
 import { api } from '@/lib/api/axios';
+
 import {
-  AtualizarDemandaRequest,
-  CriarDemandaRequest,
-  CriarTramitacaoRequest,
-} from '../schema';
-import {
+  AcaoDisponivel,
   Demanda,
-  DemandaListItem,
+  DemandaFiltro,
+  DemandaRequest,
   Tramitacao,
-  TramitacaoDisponivel,
+  DemandaUpdateRequest,
+  ProtocoloRequest,
+  ResponsaveisRequest,
+  TramitarRequest,
+  DemandaListItem,
 } from '../types';
 import { PageResponse } from '@/types/pageResponse';
-import { EtapaDemanda } from '../constants';
+import { criarCrudService } from '@/lib/api/crudService';
 
-interface ListarDemandasParams {
-  pageIndex: number;
-  pageSize: number;
-  termo?: string;
-  etapaAtual?: EtapaDemanda;
-  tempestividade?: string;
-  sort?: string[];
+const BASE_URL = '/demandas';
+
+type Paginacao = { page?: number; size?: number; sort?: string };
+
+interface DemandaCrudTypes {
+  listItem: DemandaListItem;
+  detail: Demanda;
+  create: DemandaRequest;
+  update: DemandaUpdateRequest;
+  params: DemandaFiltro;
 }
 
+const baseDemandasService = criarCrudService<DemandaCrudTypes>({
+  baseUrl: BASE_URL,
+});
+
 export const demandasService = {
-  listar: async ({
-    pageIndex,
-    pageSize,
-    termo,
-    etapaAtual,
-    tempestividade,
-    sort,
-  }: ListarDemandasParams): Promise<PageResponse<DemandaListItem>> => {
-    const { data } = await api.get('/demandas', {
-      params: {
-        page: pageIndex,
-        size: pageSize,
-        termo: termo,
-        etapaAtual: etapaAtual,
-        tempestividade: tempestividade,
-        sort: sort,
-      },
+  ...baseDemandasService,
+
+  /** Troca pontual de responsáveis. Informe só quem muda. */
+  reatribuir: async (id: number, request: ResponsaveisRequest): Promise<Demanda> => {
+    const { data } = await api.patch(`${BASE_URL}/${id}/responsaveis`, request);
+    return data;
+  },
+
+  // ---- fluxo ----
+
+  listarAcoesDisponiveis: async (id: number): Promise<AcaoDisponivel[]> => {
+    const { data } = await api.get(`${BASE_URL}/${id}/tramitacoes/disponiveis`);
+    return data;
+  },
+
+  tramitar: async (id: number, request: TramitarRequest): Promise<Tramitacao> => {
+    const { data } = await api.post(`${BASE_URL}/${id}/tramitacoes`, request);
+    return data;
+  },
+
+  listarTramitacoes: async (id: number, paginacao: Paginacao = {}): Promise<PageResponse<Tramitacao>> => {
+    const { data } = await api.get(`${BASE_URL}/${id}/tramitacoes`, {
+      params: paginacao,
     });
     return data;
   },
 
-  buscarPorId: async (id: number): Promise<Demanda> => {
-    const { data } = await api.get(`/demandas/${id}`);
-    return data;
-  },
-
-  criar: async (dados: CriarDemandaRequest): Promise<Demanda> => {
-    const { data } = await api.post('/demandas', dados);
-    return data;
-  },
-
-  listarTramitacoes: async (
-    demandaId: number,
-  ): Promise<PageResponse<Tramitacao>> => {
-    const { data } = await api.get(`/demandas/${demandaId}/tramitacoes`);
-    return data;
-  },
-
-  listarAcoesDisponiveis: async (
-    demandaId: number,
-  ): Promise<TramitacaoDisponivel[]> => {
-    const { data } = await api.get(
-      `/demandas/${demandaId}/tramitacoes/disponiveis`,
-    );
-    return data;
-  },
-
-  tramitar: async (
-    demandaId: number,
-    dados: CriarTramitacaoRequest,
-  ): Promise<void> => {
-    await api.post(`/demandas/${demandaId}/tramitacoes`, dados);
-  },
-
-  atualizar: async (
-    id: number,
-    dados: AtualizarDemandaRequest,
-  ): Promise<Demanda> => {
-    const { data } = await api.put(`/demandas/${id}`, dados);
+  /** Cria o processo judicial quando a demanda ainda não tem um (primeira petição). */
+  protocolar: async (id: number, request: ProtocoloRequest): Promise<Demanda> => {
+    const { data } = await api.post(`${BASE_URL}/${id}/protocolo`, request);
     return data;
   },
 };

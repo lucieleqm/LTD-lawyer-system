@@ -1,7 +1,14 @@
+import { BaseListParams } from '@/types/api';
 import { AreaDireitoSummary } from '../areas-direito/types';
 import { AssistidoListItem } from '../assistidos/types';
 import { MotivoEncerramento, StatusProcessoAdministrativo } from './constants';
 
+export interface ProcessoAdministrativoSummary {
+  id: number;
+  numero: string;
+  titulo: string;
+  assistidoNome: string;
+}
 export interface ProcessoAdministrativo {
   id: number;
   numero: string;
@@ -37,14 +44,10 @@ export interface ProcessoAdministrativoSummary {
   assistidoNome: string;
 }
 
-export interface ProcessoAdministrativoParams {
-  pageIndex: number;
-  pageSize: number;
-  termo: string;
-  areaDireito: string;
-  tribunal: string;
-  status: StatusProcessoAdministrativo;
-  sort: string;
+export interface ProcessoAdministrativoParams extends BaseListParams {
+  areaDireito?: string;
+  tribunal?: string;
+  status?: StatusProcessoAdministrativo;
 }
 
 export type PapelCaso = 'PROFESSOR' | 'ADVOGADO';
