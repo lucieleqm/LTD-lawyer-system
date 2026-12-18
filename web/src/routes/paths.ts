@@ -1,25 +1,9 @@
 import { assistidosPaths } from '@/features/assistidos/paths';
-import { processosAdministrativosPaths } from '@/features/processos-admistrativos/paths';
+import { demandasPaths } from '@/features/demandas/paths';
+import { processosAdministrativosPaths } from '@/features/processos-administrativos/paths';
 import { processosJudiciaisPaths } from '@/features/processos-judiciais/paths';
 
-type IdParam = string | number;
 
-/**
- * Gera o conjunto padrão de caminhos de um módulo.
- * Use em cada feature para montar as URLs de navegação e estenda se houver telas extras.
- *
- * @param basePath Caminho base da rota no frontend (ex.: `'/processos-administrativos'`).
- */
-export function criarPaths(basePath: string) {
-  const cleanBase = basePath.replace(/\/+$/, '');
-
-  return {
-    lista: cleanBase,
-    detalhe: (id: IdParam) => `${cleanBase}/${id}`,
-    novo: `${cleanBase}/novo`,
-    editar: (id: IdParam) => `${cleanBase}/${id}/editar`,
-  } as const;
-}
 
 export const paths = {
   login: '/login',
@@ -59,12 +43,7 @@ export const paths = {
     novo: '/tribunais/novo',
     editar: (id: string | number) => `/tribunais/${id}/editar`,
   },
-  demandas: {
-    lista: '/demandas',
-    detalhe: (id: string | number) => `/demandas/${id}`,
-    novo: '/demandas/novo',
-    editar: (id: string | number) => `/demandas/${id}/editar`,
-  },
+  demandas: demandasPaths,
   estagiarios: {
     lista: '/estagiarios',
     detalhe: (id: string | number) => `/estagiarios/${id}`,

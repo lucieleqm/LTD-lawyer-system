@@ -1,4 +1,4 @@
-import { criarPaths } from '@/routes/paths';
+import { criarPaths } from '@/routes/criarPaths';
 
 export const processosAdministrativosPaths = {
   ...criarPaths('/processos-administrativos'),
